@@ -7,7 +7,8 @@ var CS_SET = {
   inquiryOn: true,       // 문의 버튼(PC 세 개, 휴대폰 「문의」 하나) 켜기 — false 면 끔
   statusOn: true,        // 상품상태 요청 버튼 켜기 — false 면 끔
   statusMinPrice: 50000, // 상품상태 요청을 보일 최소 판매가(원)
-  todayMenuOn: true      // 메뉴(☰) 맨 위 「도서 업데이트」 링크 켜기 — false 면 끔
+  todayMenuOn: true,     // 메뉴(☰) 맨 위 「도서 업데이트」 링크 켜기 — false 면 끔
+  adultGuideOn: 'test'   // 성인 인증 화면 회원가입 안내 — true 켬 / false 끔 / 'test' 는 ?cstest=1 연 기기에서만
 };
 /* ─────────────────────────────────────────────── */
 
@@ -153,6 +154,67 @@ var CS_SET = {
     g.insertBefore(d, g.firstChild);
   }
 
+  // 성인 인증 화면(/intro/adult_im.html) 안내 — 처음 온 손님이 「비회원 휴대폰 인증」을 바로 찾게
+  function makeAdultGuide() {
+    if (!/\/intro\/adult/.test(location.pathname) || document.getElementById('csAdult')) return;
+    // 시험 모드: 주소에 ?cstest=1 을 붙여 한 번 열면 그 기기에서만 보임 (cstest=0 이면 끔)
+    try {
+      var m = location.search.match(/[?&]cstest=([01])/);
+      if (m) { if (m[1] === '1') localStorage.setItem('csTest', '1'); else localStorage.removeItem('csTest'); }
+      if (CS_SET.adultGuideOn === 'test' && localStorage.getItem('csTest') !== '1') return;
+    } catch (e) { if (CS_SET.adultGuideOn === 'test') return; }
+    var phoneBtn = document.querySelector('a[onclick*="mobileAuthIntro"]');
+    var exitBtn = [].slice.call(document.querySelectorAll('a')).filter(function (a) { return /19세 미만 나가기/.test(a.textContent); })[0];
+    if (!phoneBtn || !exitBtn) return;
+    var card = exitBtn.closest('.alert') || exitBtn.closest('div[class]');   // 19 표시·경고 문구 상자 — 이건 첫 화면 맨 위에 그대로 둠
+    var st = document.createElement('style');
+    st.textContent = '#csAdult{margin:18px auto;max-width:560px;padding:20px 18px;border:2px solid #e8590c;border-radius:14px;background:#fff7f0;text-align:center;font-family:inherit;box-sizing:border-box}'
+      + '#csAdult h3{margin:0 0 6px;font-size:18px;font-weight:700;color:#222}'
+      + '#csAdult p{margin:0 0 14px;font-size:14px;line-height:1.55;color:#555}'
+      + '#csAdult .go{display:block;width:100%;height:48px;line-height:48px;border-radius:10px;background:#e8590c;color:#fff!important;font-size:16px;font-weight:700;text-decoration:none}'
+      + '#csAdult .sub{margin:12px 0 0;font-size:13px;color:#777}'
+      + '#csAdult .sub a{color:#222;font-weight:600;text-decoration:underline}'
+      + '#csAdult .sub .bar{margin:0 8px;color:#ccc}'
+      + '#csAdult .free{margin:0 0 14px;padding:12px 10px;border-radius:10px;background:#fff;border:1px dashed #e8590c;font-size:14px;line-height:1.6;color:#444}'
+      + '#csAdult .free b:first-child{font-size:16px;color:#e8590c}'
+      + '#csAdult .sns{display:flex;gap:8px;margin:0 0 10px}'
+      + '#csAdult .sns a{flex:1;height:48px;line-height:48px;border-radius:10px;font-size:15px;font-weight:700;text-decoration:none}'
+      + '#csAdult .sns .kk{background:#FEE500;color:#191919!important}'
+      + '#csAdult .sns .nv{background:#03C75A;color:#fff!important}'
+      + '#csAdult .ben{list-style:none;margin:0 auto 16px;padding:0;display:inline-block;text-align:left;font-size:14px;line-height:1.9;color:#333}'
+      + '#csAdult .ben li:before{content:"✓ ";color:#e8590c;font-weight:700}';
+    document.head.appendChild(st);
+    var box = document.createElement('div');
+    box.id = 'csAdult';
+    box.innerHTML = '<h3>처음 오셨나요?</h3>'
+      + '<div class="free"><b>회원가입 한 번이면 성인 인증 끝!</b><br>다음부터는 <b>로그인만 하면</b> 19금 도서도<br>인증 없이 바로 볼 수 있어요.</div>'
+      + '<ul class="ben"><li>가입 적립금 <b>1,000원</b> (마케팅 수신 동의 시)</li><li>주문·배송 조회도 편하게</li></ul>'
+      + '<div class="sns"><a href="#none" class="kk">카카오로 간편 가입</a><a href="#none" class="nv">네이버로 간편 가입</a></div>'
+      + '<a href="/member/agreement.html" class="go">회원가입하기</a>'
+      + '<div class="sub">회원이세요? <a href="#none" class="login">로그인</a><span class="bar">|</span><a href="#none" class="guest">가입 없이 휴대폰 인증</a></div>';
+    var kk = document.querySelector('a.btnKakao'), nv = document.querySelector('a.btnNaver');
+    if (!kk) box.querySelector('.kk').style.display = 'none';
+    if (!nv) box.querySelector('.nv').style.display = 'none';
+    box.querySelector('.kk').addEventListener('click', function (e) { e.preventDefault(); if (kk) kk.click(); });
+    box.querySelector('.nv').addEventListener('click', function (e) { e.preventDefault(); if (nv) nv.click(); });
+    // 화면에 원래 있는 회원가입 링크를 씀 (skip_intro 열쇠가 붙어 있어야 성인 인증 화면에 다시 막히지 않음)
+    var joins = [].slice.call(document.querySelectorAll('a')).filter(function (a) { return a.textContent.trim() === '회원가입'; });
+    var join = joins.filter(function (a) { return /skip_intro/.test(a.getAttribute('href') || ''); })[0] || joins[0];
+    if (join) box.querySelector('.go').setAttribute('href', join.getAttribute('href'));
+    card.parentElement.insertBefore(box, card.nextSibling);   // 19 표시 바로 아래
+    box.querySelector('.guest').addEventListener('click', function (e) { e.preventDefault(); phoneBtn.click(); });
+    box.querySelector('.login').addEventListener('click', function (e) {
+      e.preventDefault(); var id = document.getElementById('member_id');
+      if (id) { id.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(function () { id.focus(); }, 400); }
+    });
+    var id = document.getElementById('member_id'), pw = document.getElementById('member_passwd');
+    if (id && !id.placeholder) id.placeholder = '아이디';
+    if (pw && !pw.placeholder) pw.placeholder = '비밀번호';
+    [].slice.call(document.querySelectorAll('p,div,span,li')).forEach(function (el) {
+      if (el.children.length < 3 && /14세 미만 여부/.test(el.innerHTML)) el.innerHTML = el.innerHTML.replace('14세 미만 여부', '19세 이상 여부');
+    });
+  }
+
   function makeStatus() {
     var area = document.querySelector('.xans-product-detail .infoArea');
     var pbox = area && area.querySelector('.price_box');
@@ -182,6 +244,7 @@ var CS_SET = {
     addCss();
     if (CS_SET.inquiryOn) makeInquiry();
     if (CS_SET.todayMenuOn) makeTodayMenu();
+    if (CS_SET.adultGuideOn) makeAdultGuide();
     if (CS_SET.statusOn) makeStatus();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
