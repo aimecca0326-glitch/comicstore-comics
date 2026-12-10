@@ -6,7 +6,8 @@
 var CS_SET = {
   inquiryOn: true,       // 문의 버튼(PC 세 개, 휴대폰 「문의」 하나) 켜기 — false 면 끔
   statusOn: true,        // 상품상태 요청 버튼 켜기 — false 면 끔
-  statusMinPrice: 50000  // 상품상태 요청을 보일 최소 판매가(원)
+  statusMinPrice: 50000, // 상품상태 요청을 보일 최소 판매가(원)
+  todayMenuOn: true      // 메뉴(☰) 맨 위 「오늘의 중고상품」 링크 켜기 — false 면 끔
 };
 /* ─────────────────────────────────────────────── */
 
@@ -139,6 +140,19 @@ var CS_SET = {
   }
 
   /* ── 상품 상세: 상품상태 요청 (가격 바로 아래, 검은 줄 위 — 12-10 사장님) ── */
+  // 메뉴(☰) 카테고리 맨 위에 「오늘의 중고상품」 (분류 200 — C:\\today.used 프로그램이 최근 7일 고친 상품을 채움)
+  function makeTodayMenu() {
+    var g = document.getElementById('pr_category');
+    if (!g || document.getElementById('csToday')) return;
+    var d = document.createElement('div');
+    d.className = 'panel'; d.id = 'csToday';
+    d.innerHTML = '<div class="panel-heading"><a href="/product/list.html?cate_no=200" style="display:block">'
+      + '<div class="panel-title font-weight-500 text-extra-dark-gray text-uppercase">'
+      + '<p style="color:#e8590c!important">오늘의 중고상품<span class="padding-10px-left text-small text-extra-light-gray font-weight-500">Today</span></p>'
+      + '</div></a></div>';
+    g.insertBefore(d, g.firstChild);
+  }
+
   function makeStatus() {
     var area = document.querySelector('.xans-product-detail .infoArea');
     var pbox = area && area.querySelector('.price_box');
@@ -167,6 +181,7 @@ var CS_SET = {
   function start() {
     addCss();
     if (CS_SET.inquiryOn) makeInquiry();
+    if (CS_SET.todayMenuOn) makeTodayMenu();
     if (CS_SET.statusOn) makeStatus();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
