@@ -54,7 +54,7 @@ var CS_SET = {
     + '#csForm .done{display:none;text-align:center;padding:20px 0 6px;font-size:16px;line-height:1.6}'
     + '#csForm.ok .form{display:none}'
     + '#csForm.ok .done{display:block}'
-    + '#csStatus{margin:12px 0 12px}'
+    + '.infoArea .price_box.cs-has{flex-wrap:wrap}#csStatus{flex-basis:100%;margin:14px 0 0}'
     + '#csStatus a{display:inline-flex;align-items:center;height:38px;padding:0 18px;border:1px solid #333;border-radius:19px;background:#fff;color:#222!important;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;letter-spacing:-.2px}'
     + '#csStatus a:hover{background:#222;color:#fff!important}';
 
@@ -74,7 +74,7 @@ var CS_SET = {
       + '<label class="agree"><input type="checkbox" class="ag"><span>(필수) 개인정보 수집·이용 동의 — 휴대폰 번호는 이 문의에 문자로 답하는 데만 쓰고, 30일 뒤 지웁니다.</span></label>'
       + '<div class="err"></div>'
       + '<div class="btns"><button type="button" class="close">닫기</button><button type="button" class="send">보내기</button></div>'
-      + '</div><div class="done">접수됐습니다.<br>곧 <b>' + SMSNO_SHOW + '</b> 번호로 문자 드릴게요.'
+      + '</div><div class="done"><span class="dmsg"></span>'
       + '<div class="btns" style="margin-top:16px"><button type="button" class="close">닫기</button></div></div></div>';
     document.body.appendChild(form);
     form.addEventListener('click', function (e) {
@@ -91,6 +91,7 @@ var CS_SET = {
     var p = form.querySelector('.prd');
     if (o.product) { p.textContent = o.product; p.style.display = 'block'; } else p.style.display = 'none';
     form.querySelector('.msg').value = o.msg || '';
+    form.querySelector('.dmsg').innerHTML = o.done || ('접수됐습니다.<br>곧 <b>' + SMSNO_SHOW + '</b> 번호로 문자 드릴게요.');
     form.querySelector('.err').textContent = '';
     form.classList.add('show');
     setTimeout(function () { form.querySelector('.tel').focus(); }, 50);
@@ -137,11 +138,11 @@ var CS_SET = {
     document.addEventListener('click', function (e) { if (!box.contains(e.target)) box.classList.remove('open'); });
   }
 
-  /* ── 상품 상세: 상품상태 요청 (적립금 줄 아래, 최소주문수량 위) ── */
+  /* ── 상품 상세: 상품상태 요청 (가격 바로 아래, 검은 줄 위 — 12-10 사장님) ── */
   function makeStatus() {
     var area = document.querySelector('.xans-product-detail .infoArea');
-    var guide = area && area.querySelector('.guideArea');
-    if (!guide || document.getElementById('csStatus')) return;
+    var pbox = area && area.querySelector('.price_box');
+    if (!pbox || document.getElementById('csStatus')) return;
     var pe = document.getElementById('span_product_price_text');
     var price = pe ? parseInt(pe.textContent.replace(/[^0-9]/g, ''), 10) || 0 : 0;
     if (price < CS_SET.statusMinPrice) return;
@@ -155,10 +156,12 @@ var CS_SET = {
     if (PHONE) a.setAttribute('href', smsHref('[상품상태 요청] ' + nm + (no ? ' (상품번호 ' + no + ')' : '') + '\n실물 사진과 상태 부탁드립니다.'));
     else a.addEventListener('click', function (e) {
       e.preventDefault();
-      openForm({ kind: '상태요청', title: '상품상태 요청하기', sub: '휴대폰 번호를 남겨 주시면 실물 사진과 상태를 문자로 보내 드립니다.',
+      openForm({ kind: '상태요청', title: '상품상태 요청하기', sub: '휴대폰 번호를 남겨 주시면 상품을 확인한 뒤, 준비되는 대로 실물 사진과 상태를 문자로 보내 드립니다.',
+                 done: '접수됐습니다.<br>상품을 확인한 뒤, 준비되면<br><b>' + SMSNO_SHOW + '</b> 번호로 보내 드립니다.',
                  product: nm, productNo: no, msg: '실물 사진과 상태 부탁드립니다.' });
     });
-    guide.parentNode.insertBefore(w, guide);
+    pbox.classList.add('cs-has');
+    pbox.appendChild(w);
   }
 
   function start() {
