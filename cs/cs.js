@@ -7,7 +7,7 @@ var CS_SET = {
   inquiryOn: true,       // 문의 버튼(PC 세 개, 휴대폰 「문의」 하나) 켜기 — false 면 끔
   statusOn: true,        // 상품상태 요청 버튼 켜기 — false 면 끔
   statusMinPrice: 50000, // 상품상태 요청을 보일 최소 판매가(원)
-  todayMenuOn: true      // 메뉴(☰) 맨 위 「오늘의 중고상품」 링크 켜기 — false 면 끔
+  todayMenuOn: true      // 메뉴(☰) 맨 위 「이번 주 입고도서」 링크 켜기 — false 면 끔
 };
 /* ─────────────────────────────────────────────── */
 
@@ -140,7 +140,7 @@ var CS_SET = {
   }
 
   /* ── 상품 상세: 상품상태 요청 (가격 바로 아래, 검은 줄 위 — 12-10 사장님) ── */
-  // 메뉴(☰) 카테고리 맨 위에 「오늘의 중고상품」 (분류 200 — C:\\today.used 프로그램이 최근 7일 고친 상품을 채움)
+  // 메뉴(☰) 카테고리 맨 위에 「이번 주 입고도서」 (분류 200 — C:\\today.used 프로그램이 최근 7일 고친 상품을 채움)
   function makeTodayMenu() {
     var g = document.getElementById('pr_category');
     if (!g || document.getElementById('csToday')) return;
@@ -148,7 +148,7 @@ var CS_SET = {
     d.className = 'panel'; d.id = 'csToday';
     d.innerHTML = '<div class="panel-heading"><a href="/product/list.html?cate_no=200" style="display:block">'
       + '<div class="panel-title font-weight-500 text-extra-dark-gray text-uppercase">'
-      + '<p style="color:#e8590c!important">오늘의 중고상품<span class="padding-10px-left text-small text-extra-light-gray font-weight-500">Today</span></p>'
+      + '<p style="color:#e8590c!important">이번 주 입고도서<span class="padding-10px-left text-small text-extra-light-gray font-weight-500">New Arrivals</span></p>'
       + '</div></a></div>';
     g.insertBefore(d, g.firstChild);
   }
