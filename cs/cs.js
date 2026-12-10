@@ -8,7 +8,8 @@ var CS_SET = {
   statusOn: true,        // 상품상태 요청 버튼 켜기 — false 면 끔
   statusMinPrice: 50000, // 상품상태 요청을 보일 최소 판매가(원)
   todayMenuOn: true,     // 메뉴(☰) 맨 위 「도서 업데이트」 링크 켜기 — false 면 끔
-  adultGuideOn: 'test'   // 성인 인증 화면 회원가입 안내 — true 켬 / false 끔 / 'test' 는 ?cstest=1 연 기기에서만
+  adultGuideOn: 'test',  // 성인 인증 화면 안내 — true 모두에게 켬 / false 끔 / 'test' 는 시험 링크(?cstest=1 또는 2)를 연 기기에서만
+  adultGuideVer: 1       // 모두에게 켤 때 쓸 구성 — 1 새 구성(회원가입을 맨 위로) / 2 심플(원래 화면 + 설명만)
 };
 /* ─────────────────────────────────────────────── */
 
@@ -154,35 +155,110 @@ var CS_SET = {
     g.insertBefore(d, g.firstChild);
   }
 
-  // 성인 인증 화면(/intro/adult_im.html) — 원래 화면은 그대로 두고 설명만 조금 더함 (12-10 사장님 「심플하게, 설명만 더」)
+  // 성인 인증 화면(/intro/adult_im.html) 안내 — 원래 있던 버튼·칸을 그대로 쓰고 순서와 설명만 바꿈
+  //   구성 1 (새 구성): 「처음 오셨나요?」(카카오·네이버·회원가입) 를 맨 위로, 그 아래 로그인, 맨 아래 비회원 휴대폰 인증
+  //   구성 2 (심플)   : 원래 화면 그대로 + 설명 두 군데만
+  //   시험: 주소에 ?cstest=1 (새 구성) / ?cstest=2 (심플) 을 붙여 한 번 열면 그 기기에서만 보임, ?cstest=0 이면 끔
   function makeAdultGuide() {
     if (!/\/intro\/adult/.test(location.pathname) || document.getElementById('csAdult')) return;
+    var ver = CS_SET.adultGuideVer === 2 ? 2 : 1;
     try {
-      var m = location.search.match(/[?&]cstest=([01])/);
-      if (m) { if (m[1] === '1') localStorage.setItem('csTest', '1'); else localStorage.removeItem('csTest'); }
-      if (CS_SET.adultGuideOn === 'test' && localStorage.getItem('csTest') !== '1') return;
+      var m = location.search.match(/[?&]cstest=([012])/);
+      if (m) { if (m[1] === '0') localStorage.removeItem('csTest'); else localStorage.setItem('csTest', m[1]); }
+      if (CS_SET.adultGuideOn === 'test') {
+        var t = localStorage.getItem('csTest');
+        if (t !== '1' && t !== '2') return;
+        ver = +t;
+      }
     } catch (e) { if (CS_SET.adultGuideOn === 'test') return; }
     var adv = document.querySelector('.alert .advice');
     if (!adv) return;
-    // ① 19 경고 문구 바로 아래 한 줄
-    var tip = document.createElement('p');
-    tip.id = 'csAdult';
-    tip.style.cssText = 'margin:12px 0 0;font-size:14px;line-height:1.6;color:#e8590c;font-weight:600';
-    tip.innerHTML = '회원가입 때 성인 인증을 <b>한 번만</b> 하면,<br>다음부터는 <b>로그인만 하면</b> 바로 볼 수 있어요.';
-    adv.parentNode.insertBefore(tip, adv.nextSibling);
-    // ② 「아직 회원이 아니신가요?」 설명 바꾸기
-    [].slice.call(document.querySelectorAll('p,div,span')).forEach(function (el) {
-      if (el.children.length < 3 && /다양하고 특별한 혜택/.test(el.innerHTML) && !el.querySelector('div,p')) {
-        el.innerHTML = '회원가입 때 성인 인증을 한 번만 하면<br>다음부터는 로그인만으로 19금 도서를 볼 수 있어요.<br><b>카카오·네이버</b>로 간편하게 가입할 수 있습니다.';
-      }
-    });
-    // ③ 로그인 칸 글씨, 14세 → 19세
+
+    // 두 구성 공통: 로그인 칸 글씨, 「14세 미만 여부」 → 「19세 이상 여부」
     var id = document.getElementById('member_id'), pw = document.getElementById('member_passwd');
     if (id && !id.placeholder) id.placeholder = '아이디';
     if (pw && !pw.placeholder) pw.placeholder = '비밀번호';
-    [].slice.call(document.querySelectorAll('p,div,span,li')).forEach(function (el) {
-      if (el.children.length < 3 && /14세 미만 여부/.test(el.innerHTML)) el.innerHTML = el.innerHTML.replace('14세 미만 여부', '19세 이상 여부');
+    [].slice.call(document.querySelectorAll('.intro .member p')).forEach(function (el) {   // 글자만 고침(칸을 새로 만들지 않음)
+      [].slice.call(el.childNodes).forEach(function (n) {
+        if (n.nodeType === 3 && n.nodeValue.indexOf('14세 미만 여부') > -1) n.nodeValue = n.nodeValue.replace('14세 미만 여부', '19세 이상 여부');
+      });
     });
+
+    var tip = document.createElement('p');
+    tip.id = 'csAdult';
+    tip.style.cssText = 'margin:12px 0 0;font-size:14px;line-height:1.6;color:#e8590c;font-weight:600';
+
+    var fs = document.querySelector('.intro fieldset.form');
+    var login = fs && fs.querySelector('.login');
+    var util = fs && fs.querySelector('.login__util');
+    var join = util && util.querySelector('a[href*="/member/agreement"]');
+    if (ver === 1 && !(login && util && join && util.children.length >= 3)) ver = 2;   // 화면 구조가 다르면 심플로
+
+    if (ver === 2) {
+      tip.innerHTML = '회원가입 때 성인 인증을 <b>한 번만</b> 하면,<br>다음부터는 <b>로그인만 하면</b> 바로 볼 수 있어요.';
+      adv.parentNode.insertBefore(tip, adv.nextSibling);
+      if (util && util.children.length >= 2 && /혜택/.test(util.children[1].innerHTML)) {
+        util.children[1].innerHTML = '회원가입 때 성인 인증을 한 번만 하면<br>다음부터는 로그인만으로 19금 도서를 볼 수 있어요.<br><b>카카오·네이버</b>로 간편하게 가입할 수 있습니다.';
+      }
+      return;
+    }
+
+    // ── 구성 1 ──
+    var st = document.createElement('style');
+    st.textContent = ''
+      + '.cs-adult2 .login__util{margin-top:0!important;padding:22px 18px!important;height:auto!important;min-height:0!important}'
+      + '.cs-adult2 .login__util>div:first-child{font-size:18px!important;font-weight:700!important;color:#111827!important}'
+      + '.cs-adult2 .login__util>div:nth-child(2){font-size:14px!important;line-height:1.65!important;color:#374151!important;margin:8px 0 16px!important}'
+      + '.cs-adult2 .login__util>div:nth-child(2) b{color:#e8590c}'
+      + '.cs-adult2 .login__util .wrap_sns_log{display:flex!important;flex-direction:column!important;gap:8px;width:100%!important;align-self:stretch;margin:0 0 8px!important;height:auto!important}'
+      + '.cs-adult2 .login__util .wrap_sns_log a:not(.displaynone){display:flex!important;width:100%!important;height:52px!important;max-width:none!important;flex:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:12px!important;justify-content:center!important;align-items:center!important;font-size:16px!important;font-weight:700!important;background-image:none!important;box-sizing:border-box}'
+      + '.cs-adult2 .login__util a.btnKakao{background-color:#FEE500!important;color:#191919!important}'
+      + '.cs-adult2 .login__util a.btnNaver{background-color:#03C75A!important;color:#fff!important}'
+      + '.cs-adult2 .login__util a.cs-join{display:block!important;width:100%!important;height:52px!important;line-height:50px!important;padding:0!important;border-radius:12px!important;box-sizing:border-box;font-size:16px!important}'
+      + '.cs-adult2 .cs-ah{font-size:18px;font-weight:700;color:#111827;text-align:center;margin:26px 0 0;padding-top:24px;border-top:1px solid #eceff3}'
+      + '.cs-adult2 .cs-ad{font-size:13px;line-height:1.6;color:#6b7280;text-align:center;margin:6px 0 16px}'
+      + '.cs-adult2 .member .cs-ad{text-align:left;margin:-6px 0 14px}';
+    document.head.appendChild(st);
+    var root = document.querySelector('.intro');
+    if (root) root.className += ' cs-adult2';
+
+    // ① 19 경고 문구 아래 한 줄
+    tip.innerHTML = '19세 이상이면 아래에서 인증해 주세요.<br>회원가입하면 인증은 <b>한 번</b>으로 끝납니다.';
+    adv.parentNode.insertBefore(tip, adv.nextSibling);
+
+    // ② 「처음 오셨나요?」 — 원래 있던 회원가입 상자를 맨 위로, 카카오·네이버 버튼을 그 안으로
+    util.children[0].innerHTML = '처음 오셨나요?';
+    util.children[1].innerHTML = '회원가입 때 성인 인증을 <b>한 번만</b> 하면,<br>다음부터는 <b>로그인만으로</b> 바로 볼 수 있어요.';
+    join.innerHTML = '회원가입하기';
+    join.className += ' cs-join';
+    var sns = fs.querySelector('.login__sns'), wrap = sns && sns.querySelector('.wrap_sns_log');
+    var kk = wrap && wrap.querySelector('a.btnKakao'), nv = wrap && wrap.querySelector('a.btnNaver');
+    if (wrap && (kk || nv)) {
+      if (kk) kk.innerHTML = '카카오로 시작하기';
+      if (nv) nv.innerHTML = '네이버로 시작하기';
+      util.insertBefore(wrap, join.parentNode);
+      sns.style.display = 'none';
+    }
+    fs.insertBefore(util, login);
+
+    // ③ 「회원이세요?」 — 로그인 칸 위 제목
+    var h = document.createElement('div');
+    h.className = 'cs-ah';
+    h.innerHTML = '회원이세요?';
+    var d = document.createElement('p');
+    d.className = 'cs-ad';
+    d.innerHTML = (wrap && (kk || nv)) ? '아이디로 로그인해 주세요.<br>카카오·네이버로 가입하셨다면 위 버튼을 눌러 주세요.' : '아이디로 로그인해 주세요.';
+    fs.insertBefore(h, login);
+    fs.insertBefore(d, login);
+
+    // ④ 비회원 성인인증 — 한 줄 설명
+    var gh = document.querySelector('.intro .member h2');
+    if (gh) {
+      var g = document.createElement('p');
+      g.className = 'cs-ad';
+      g.innerHTML = '가입 없이 보려면 휴대폰 인증을 해 주세요.';
+      gh.parentNode.insertBefore(g, gh.nextSibling);
+    }
   }
 
   function makeStatus() {
