@@ -55,8 +55,8 @@ var CS_SET = {
     + '#csForm.ok .form{display:none}'
     + '#csForm.ok .done{display:block}'
     + '#csStatus{margin:12px 0 12px}'
-    + '#csStatus a{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 14px;border:1px solid #cfcfcf;border-radius:17px;background:#fff;color:#444!important;font-size:13px;font-weight:500;text-decoration:none;cursor:pointer;letter-spacing:-.2px}'
-    + '#csStatus a:hover{border-color:#888;color:#111!important}';
+    + '#csStatus a{display:inline-flex;align-items:center;height:38px;padding:0 18px;border:1px solid #333;border-radius:19px;background:#fff;color:#222!important;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;letter-spacing:-.2px}'
+    + '#csStatus a:hover{background:#222;color:#fff!important}';
 
   function addCss() {
     var s = document.createElement('style'); s.id = 'csStyle'; s.textContent = css;
@@ -150,7 +150,7 @@ var CS_SET = {
     var nm = nmEl ? nmEl.textContent.replace(/\s+/g, ' ').trim() : '';
     var no = (location.search.match(/product_no=(\d+)/) || location.pathname.match(/\/(\d+)\/(?:category|$)/) || [])[1] || '';
     var w = document.createElement('div'); w.id = 'csStatus';
-    w.innerHTML = '<a>📷 상품상태 요청</a>';
+    w.innerHTML = '<a>상품상태 요청</a>';
     var a = w.querySelector('a');
     if (PHONE) a.setAttribute('href', smsHref('[상품상태 요청] ' + nm + (no ? ' (상품번호 ' + no + ')' : '') + '\n실물 사진과 상태 부탁드립니다.'));
     else a.addEventListener('click', function (e) {
