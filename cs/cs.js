@@ -91,7 +91,7 @@ var CS_SET = {
     var p = form.querySelector('.prd');
     if (o.product) { p.textContent = o.product; p.style.display = 'block'; } else p.style.display = 'none';
     form.querySelector('.msg').value = o.msg || '';
-    form.querySelector('.dmsg').innerHTML = o.done || '접수됐습니다.<br>내용 확인 후 준비되면 안내 드릴게요.';
+    form.querySelector('.dmsg').innerHTML = o.done || ('접수됐습니다.<br>내용 확인 후 준비되면<br><b>' + SMSNO_SHOW + '</b>로 안내 드릴게요.');
     form.querySelector('.err').textContent = '';
     form.classList.add('show');
     setTimeout(function () { form.querySelector('.tel').focus(); }, 50);
