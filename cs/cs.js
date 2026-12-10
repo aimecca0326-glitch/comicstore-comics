@@ -22,7 +22,7 @@ var CS_SET = {
 
   var css = ''
     + '#csOne{position:fixed;right:30px;bottom:30px;z-index:99999;font-family:' + FONT + '}'
-    + '#csOne .cs-main{display:none;width:52px;height:52px;border-radius:50%;border:0;background:#222;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.25);flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;padding:0}'
+    + '#csOne .cs-main{display:none;width:52px;height:52px;border-radius:50%;border:0;background:linear-gradient(135deg,#2D7FF9,#03C75A 55%,#FEE500);color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.25);flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;padding:0}'
     + '#csOne .cs-main svg{width:22px;height:22px}'
     + '#csOne .cs-main b{font-size:12px;font-weight:600;line-height:1;letter-spacing:-.3px}'
     + '#csOne .cs-main .x{display:none;font-size:26px;line-height:1;font-weight:300}'
