@@ -99,7 +99,7 @@ var CS_SET = {
   function send() {
     var tel = form.querySelector('.tel').value.replace(/[^0-9]/g, ''),
         msg = form.querySelector('.msg').value.trim(), err = form.querySelector('.err'), btn = this;
-    if (!/^01[016789][0-9]{7,8}$/.test(tel)) { err.textContent = '휴대폰 번호를 확인해 주세요.'; return; }
+    if (!/^(010[0-9]{8}|01[16789][0-9]{7,8})$/.test(tel)) { err.textContent = '휴대폰 번호를 확인해 주세요.'; return; }
     if (!msg) { err.textContent = '문의 내용을 적어 주세요.'; return; }
     if (!form.querySelector('.ag').checked) { err.textContent = '개인정보 수집·이용에 동의해 주세요.'; return; }
     if (window.CS_DEMO) { form.classList.add('ok'); return; }
