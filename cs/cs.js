@@ -153,7 +153,7 @@ var CS_SET = {
     var w = document.createElement('div'); w.id = 'csStatus';
     w.innerHTML = '<a>상품상태 요청</a>';
     var a = w.querySelector('a');
-    if (PHONE) a.setAttribute('href', smsHref('[상품상태 요청] ' + nm + (no ? ' (상품번호 ' + no + ')' : '') + '\n실물 사진과 상태 부탁드립니다.'));
+    if (PHONE) a.setAttribute('href', smsHref('[상품상태 요청] ' + nm + '\n실물 사진과 상태 부탁드립니다.'));
     else a.addEventListener('click', function (e) {
       e.preventDefault();
       openForm({ kind: '상태요청', title: '상품상태 요청하기', sub: '휴대폰 번호를 남겨 주시면 상품을 확인한 뒤, 준비되는 대로 실물 사진과 상태를 문자로 보내 드립니다.',
