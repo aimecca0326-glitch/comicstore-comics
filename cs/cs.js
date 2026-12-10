@@ -55,7 +55,7 @@ var CS_SET = {
     + '#csForm.ok .form{display:none}'
     + '#csForm.ok .done{display:block}'
     + '.infoArea .price_box.cs-has{flex-wrap:wrap}#csStatus{flex-basis:100%;margin:14px 0 0}'
-    + '#csStatus a{display:inline-flex;align-items:center;height:38px;padding:0 18px;border:1px solid #333;border-radius:19px;background:#fff;color:#222!important;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;letter-spacing:-.2px}'
+    + '#csStatus a{display:inline-flex;align-items:center;height:38px;padding:0 18px;border:1px solid #333;border-radius:10px;background:#fff;color:#222!important;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;letter-spacing:-.2px}'
     + '#csStatus a:hover{background:#222;color:#fff!important}';
 
   function addCss() {
