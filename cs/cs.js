@@ -8,7 +8,7 @@ var CS_SET = {
   statusOn: true,        // 상품상태 요청 버튼 켜기 — false 면 끔
   statusMinPrice: 50000, // 상품상태 요청을 보일 최소 판매가(원)
   todayMenuOn: true,     // 메뉴(☰) 맨 위 「도서 업데이트」 링크 켜기 — false 면 끔
-  adultGuideOn: 'test',  // 성인 인증 화면 안내 — true 모두에게 켬 / false 끔 / 'test' 는 시험 링크(?cstest=1 또는 2)를 연 기기에서만
+  adultGuideOn: true,     // 성인 인증 화면 안내 — true 모두에게 켬 / false 끔 / 'test' 는 시험 링크(?cstest=1 또는 2)를 연 기기에서만
   adultGuideVer: 1       // 모두에게 켤 때 쓸 구성 — 1 새 구성(회원가입을 맨 위로) / 2 심플(원래 화면 + 설명만)
 };
 /* ─────────────────────────────────────────────── */
