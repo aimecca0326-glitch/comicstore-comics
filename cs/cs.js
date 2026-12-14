@@ -62,7 +62,9 @@ var CS_SET = {
     + '#csStatus a:hover{background:#222;color:#fff!important}'
     /* 검색 화면 「상세검색」 버튼 숨김 (12-14): 스킨에 눌렀을 때 할 일이 없는 죽은 버튼. 되돌리려면 아래 두 줄 지우기 */
     + '#shoppQbtn{display:none!important}'
-    + '.xans-product-searchdata.display_tablet_only:has(>#shoppQbtn){display:none!important}';
+    + '.xans-product-searchdata.display_tablet_only:has(>#shoppQbtn){display:none!important}'
+    /* 가입완료 화면 빈 줄 숨김 (12-14): 네이버·카카오 간편가입이면 아이디·이메일이 비어 줄이 밀림. 되돌리려면 아래 한 줄 지우기 */
+    + '.xans-member-joincomplete .ec-base-desc dt:has(+dd:empty){display:none}';
 
   function addCss() {
     var s = document.createElement('style'); s.id = 'csStyle'; s.textContent = css;
