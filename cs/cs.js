@@ -59,7 +59,10 @@ var CS_SET = {
     + '#csForm.ok .done{display:block}'
     + '.infoArea .price_box.cs-has{flex-wrap:wrap}#csStatus{flex-basis:100%;margin:14px 0 0}'
     + '#csStatus a{display:inline-flex;align-items:center;height:38px;padding:0 18px;border:1px solid #333;border-radius:10px;background:#fff;color:#222!important;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;letter-spacing:-.2px}'
-    + '#csStatus a:hover{background:#222;color:#fff!important}';
+    + '#csStatus a:hover{background:#222;color:#fff!important}'
+    /* 검색 화면 「상세검색」 버튼 숨김 (12-14): 스킨에 눌렀을 때 할 일이 없는 죽은 버튼. 되돌리려면 아래 두 줄 지우기 */
+    + '#shoppQbtn{display:none!important}'
+    + '.xans-product-searchdata.display_tablet_only:has(>#shoppQbtn){display:none!important}';
 
   function addCss() {
     var s = document.createElement('style'); s.id = 'csStyle'; s.textContent = css;
