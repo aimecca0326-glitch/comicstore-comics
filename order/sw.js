@@ -26,6 +26,7 @@ self.addEventListener('push', event => {
     let 제목 = '새 주문';
     let 몸 = '카페24에 새 주문이 들어왔습니다.';
     let 표 = '주문알림';
+    let 열곳 = './';
     if (요약 && 요약.건수) {
       제목 = '새 주문 ' + 요약.건수 + '건';
       몸 = 돈(요약.금액) + (요약.줄 ? '  ·  ' + 요약.줄 : '');
@@ -34,6 +35,7 @@ self.addEventListener('push', event => {
       제목 = '작업 알림';
       몸 = 요약.줄.slice(4).trim();
       표 = '작업알림';
+      열곳 = './#작업';      // 누르면 「최근 작업 알림」 칸이 보이게 (2026-12-14)
     }
 
     await self.registration.showNotification(제목, {
@@ -44,7 +46,7 @@ self.addEventListener('push', event => {
       renotify: true,
       requireInteraction: false,
       vibrate: [200, 100, 200],
-      data: { 열곳: './' }
+      data: { 열곳: 열곳 }
     });
   })());
 });
@@ -55,7 +57,10 @@ self.addEventListener('notificationclick', event => {
   event.waitUntil((async () => {
     const 창들 = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const 창 of 창들) {
-      if (창.url.includes('/order/')) return 창.focus();
+      if (창.url.includes('/order/')) {
+        if (열곳.indexOf('#작업') >= 0) 창.postMessage({ 보기: '작업' });   // 이미 열린 화면이면 작업 칸으로
+        return 창.focus();
+      }
     }
     return self.clients.openWindow(열곳);
   })());
