@@ -8,6 +8,7 @@ var CS_SET = {
   statusOn: true,        // 상품상태 요청 버튼 켜기 — false 면 끔
   statusMinPrice: 50000, // 상품상태 요청을 보일 최소 판매가(원)
   todayMenuOn: true,     // 메뉴(☰) 맨 위 「도서 업데이트」 링크 켜기 — false 면 끔
+  keywordOn: true,       // 추천 키워드·인기 검색어를 매일 9시 고른 낱말로 바꿔 보이기 — false 면 카페24에 정해 둔 그대로
   adultGuideOn: true,     // 성인 인증 화면 안내 — true 모두에게 켬 / false 끔 / 'test' 는 시험 링크(?cstest=1 또는 2)를 연 기기에서만
   adultGuideVer: 1       // 모두에게 켤 때 쓸 구성 — 1 새 구성(회원가입을 맨 위로) / 2 심플(원래 화면 + 설명만)
 };
@@ -291,10 +292,43 @@ var CS_SET = {
     pbox.appendChild(w);
   }
 
+
+  /* ── 추천 키워드·인기 검색어 바꿔 끼우기 (12-14) ──
+     매일 9시 C:\main.display 가 cs/keywords.json 을 올림 → 손님 화면의 고정 낱말 6개를 바꿔 보여 줌.
+     파일을 못 받거나 3일 넘게 묵었으면 아무것도 안 함(카페24에 정해 둔 그대로). */
+  function kwLink(w) { return '/product/search.html?keyword=' + encodeURIComponent(w); }
+  function kwFill(links, words, make) {
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i], li = (a.parentNode && a.parentNode.tagName === 'LI') ? a.parentNode : a;
+      if (i < words.length) { a.href = kwLink(words[i]); make(a, words[i], i); li.style.display = ''; }
+      else li.style.display = 'none';
+    }
+  }
+  function applyKeywords(d) {
+    if (!d || !d['인기'] || !d['추천']) return;
+    var t = Date.parse((d['때'] || '').replace(' ', 'T') + ':00+09:00');
+    if (!t || Date.now() - t > 3 * 864e5) return;
+    var rec = d['추천'], pop = d['인기'];
+    kwFill(document.querySelectorAll('ul.xans-search-hotkeyword li a'), rec, function (a, w) { a.textContent = w; });
+    kwFill(document.querySelectorAll('.xans-product-hotkeyword .list li a'), rec, function (a, w) { a.textContent = '#' + w; });
+    kwFill(document.querySelectorAll('.xans-search-hotkeyword .hotkeyword a'), pop, function (a, w, i) {
+      a.innerHTML = ''; var sp = document.createElement('span'); sp.textContent = (i < 9 ? '0' : '') + (i + 1) + ' .';
+      a.appendChild(sp); a.appendChild(document.createTextNode(w));
+    });
+  }
+  function makeKeywords() {
+    if (!document.querySelector('.xans-search-hotkeyword, .xans-product-hotkeyword')) return;
+    try {
+      fetch('https://comics.comicstore.co.kr/cs/keywords.json', { cache: 'no-cache' })
+        .then(function (r) { return r.ok ? r.json() : null; }).then(applyKeywords).catch(function () {});
+    } catch (e) {}
+  }
+
   function start() {
     addCss();
     if (CS_SET.inquiryOn) makeInquiry();
     if (CS_SET.todayMenuOn) makeTodayMenu();
+    if (CS_SET.keywordOn) makeKeywords();
     if (CS_SET.adultGuideOn) makeAdultGuide();
     if (CS_SET.statusOn) makeStatus();
   }
