@@ -91,6 +91,12 @@
     <div id="목록" class="주문목록">불러오는 중...</div>
   </div>
 
+  <!-- 작업 알림을 누르면 여기가 보이게 (2026-12-14 사장님). 알림 켠 폰에서만 보인다. -->
+  <h2 id="작업">최근 작업 알림</h2>
+  <div class="칸">
+    <div id="작업목록" class="주문목록">불러오는 중...</div>
+  </div>
+
   <div class="꼬리">
     이 화면을 <b>홈 화면에 추가</b>해 두시면 앱처럼 쓰실 수 있습니다.<br>
     업무 프로그램 모음은 <a href="../">comics.comicstore.co.kr</a> 에 있습니다.
@@ -333,7 +339,43 @@
     }
   }
 
-  function 다시읽기() { 요약읽기(); 목록읽기(); }
+  // ---- 최근 작업 알림 (2026-12-14) ----
+  var 작업목록길 = 서버 + '/' + encodeURIComponent('주문') + '/' + encodeURIComponent('작업목록');
+  function 작업때(t) {
+    try {
+      var d = new Date(t);
+      return (d.getMonth() + 1) + '-' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    } catch (e) { return ''; }
+  }
+  async function 작업읽기() {
+    var 칸 = document.getElementById('작업목록');
+    var 주소 = await 내폰주소();
+    if (!주소) { 칸.textContent = '작업 알림은 위 「알림 켜기」로 등록한 폰에서만 보입니다.'; return; }
+    try {
+      var 답 = await (await fetch(작업목록길, { method: 'POST', cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: 주소 }) })).json();
+      if (답 && 답.등록안됨) { 칸.textContent = '작업 알림은 「알림 켜기」로 등록한 폰에서만 보입니다.'; return; }
+      var 것들 = (답 && 답.작업들) || [];
+      if (!것들.length) { 칸.textContent = '아직 없습니다. 작업 알림이 오면 여기에 쌓입니다.'; return; }
+      칸.innerHTML = 것들.map(function (x) {
+        return '<div class="주문하나"><div class="주문머리"><span>' + 작업때(x.때) + '</span></div>' +
+          '<div class="주문품">' + 글(x.줄) + '</div></div>';
+      }).join('');
+    } catch (e) {
+      칸.textContent = '서버에서 읽지 못했습니다.';
+    }
+  }
+  function 작업으로() {
+    if (location.hash === '#작업' || location.hash === '#%EC%9E%91%EC%97%85') {
+      var h = document.getElementById('작업');
+      if (h) h.scrollIntoView({ block: 'start' });
+    }
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) {
+    if (e.data && e.data.보기 === '작업') { location.hash = '작업'; 작업읽기().then(작업으로); }
+  });
+
+  function 다시읽기() { 요약읽기(); 목록읽기(); 작업읽기().then(작업으로); }
   document.getElementById('새로').addEventListener('click', 다시읽기);
   // 알림을 눌러 이미 열린 화면으로 돌아와도 새 내역이 보이게
   document.addEventListener('visibilitychange', function () { if (!document.hidden) 다시읽기(); });
