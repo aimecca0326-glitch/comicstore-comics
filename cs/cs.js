@@ -334,7 +334,6 @@ var CS_SET = {
     var topbar = document.querySelector('.view_box .row.topbar');
     var btn = document.getElementById('showLeftPush');
     if (!topbar || !btn || document.querySelector('.csSB')) return;
-    if (location.pathname.indexOf('/product/search.html') === 0) return; // 검색 화면엔 자체 검색칸이 있어 막대 안 붙임
     var ic = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5' fill='none' stroke='%23222' stroke-width='2'/%3E%3Cpath d='M15.5 15.5L21 21' stroke='%23222' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E\")";
     var st = document.createElement('style');
     st.textContent =
@@ -349,6 +348,7 @@ var CS_SET = {
       + '.csSB.csPcBar{height:42px;padding:0 16px;font-size:14px}}'
       + '.cbp-spmenu-vertical2 .searchbox .search_input .inputTypeText{background:#f3f4f3!important;border:0!important;border-radius:22px!important;height:44px!important;padding:0 18px!important;font-size:15px!important;box-shadow:none!important;outline:0!important}';
     document.head.appendChild(st);
+    if (location.pathname.indexOf('/product/search.html') === 0) return; // 검색 화면엔 자체 검색칸이 있어 막대 안 붙임
     function open() {
       btn.click();
       var k = document.getElementById('keyword');
