@@ -9,6 +9,7 @@ var CS_SET = {
   statusMinPrice: 50000, // 상품상태 요청을 보일 최소 판매가(원)
   todayMenuOn: true,     // 메뉴(☰) 맨 위 「도서 업데이트」 링크 켜기 — false 면 끔
   keywordOn: true,       // 추천 키워드·인기 검색어를 매일 9시 고른 낱말로 바꿔 보이기 — false 면 카페24에 정해 둔 그대로
+  searchBarOn: true,     // 검색 막대(폰=로고 아래, PC=로고 줄 오른쪽) + 창 검색칸 회색 둥근 모양 — false 면 예전 돋보기만
   adultGuideOn: true,     // 성인 인증 화면 안내 — true 모두에게 켬 / false 끔 / 'test' 는 시험 링크(?cstest=1 또는 2)를 연 기기에서만
   adultGuideVer: 1       // 모두에게 켤 때 쓸 구성 — 1 새 구성(회원가입을 맨 위로) / 2 심플(원래 화면 + 설명만)
 };
@@ -324,11 +325,60 @@ var CS_SET = {
     } catch (e) {}
   }
 
+
+  /* ── 검색 막대 (12-15) ──
+     폰(768 미만) = 로고 아래 넓은 막대, PC = 로고 줄 오른쪽 막대(돋보기 자리).
+     누르면 원래 돋보기 창(추천 키워드·최근 본 상품·인기 검색어)을 열고 창 검색칸에 바로 커서를 넣음.
+     창 검색칸도 같은 회색 둥근 모양으로 맞춤. 검색 자체는 카페24 그대로. */
+  function makeSearchBar() {
+    var topbar = document.querySelector('.view_box .row.topbar');
+    var btn = document.getElementById('showLeftPush');
+    if (!topbar || !btn || document.querySelector('.csSB')) return;
+    if (location.pathname.indexOf('/product/search.html') === 0) return; // 검색 화면엔 자체 검색칸이 있어 막대 안 붙임
+    var ic = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5' fill='none' stroke='%23222' stroke-width='2'/%3E%3Cpath d='M15.5 15.5L21 21' stroke='%23222' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E\")";
+    var st = document.createElement('style');
+    st.textContent =
+      '.csSB{display:flex;align-items:center;gap:10px;height:46px;padding:0 18px;border:0;border-radius:24px;background:#f3f4f3;color:#8a8a8a;font-size:15px;cursor:text;box-sizing:border-box;-webkit-tap-highlight-color:transparent}'
+      + '.csSB i{width:20px;height:20px;flex:none;background:' + ic + ' center/contain no-repeat}'
+      + '.csSB span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+      + '.csSB.csMo{margin:2px 15px 12px}'
+      + '@media(max-width:767px){.csPc{display:none!important}}'
+      + '@media(min-width:768px){.csMo{display:none!important}.csPcHide{display:none!important}'
+      + '.topbar .csRight,.topbar .csLeft{flex:0 0 330px!important;max-width:330px!important;width:330px!important}'
+      + '.topbar .csRight ul{justify-content:flex-end}.csPc{flex:1;padding:0 4px 0 0!important}'
+      + '.csSB.csPcBar{height:42px;padding:0 16px;font-size:14px}}'
+      + '.cbp-spmenu-vertical2 .searchbox .search_input .inputTypeText{background:#f3f4f3!important;border:0!important;border-radius:22px!important;height:44px!important;padding:0 18px!important;font-size:15px!important;box-shadow:none!important;outline:0!important}';
+    document.head.appendChild(st);
+    function open() {
+      btn.click();
+      var k = document.getElementById('keyword');
+      if (k) { try { k.focus(); } catch (e) {} setTimeout(function () { try { k.focus(); } catch (e) {} }, 350); }
+    }
+    function bar(cls) {
+      var d = document.createElement('div');
+      d.className = 'csSB ' + cls; d.setAttribute('role', 'button'); d.setAttribute('aria-label', '검색');
+      d.innerHTML = '<i></i><span>책 제목·작가로 찾아보세요</span>';
+      d.addEventListener('click', open);
+      return d;
+    }
+    topbar.parentNode.insertBefore(bar('csMo'), topbar.nextSibling);
+    var li = btn.closest ? btn.closest('li') : null;
+    if (li && li.parentNode) {
+      li.classList.add('csPcHide');
+      var x = document.createElement('li'); x.className = 'csPc';
+      x.appendChild(bar('csPcBar'));
+      li.parentNode.insertBefore(x, li.parentNode.firstChild);
+      var right = li.parentNode.parentNode; if (right) right.classList.add('csRight');
+      var left = topbar.querySelector('.col-2.ps-0'); if (left) left.classList.add('csLeft');
+    }
+  }
+
   function start() {
     addCss();
     if (CS_SET.inquiryOn) makeInquiry();
     if (CS_SET.todayMenuOn) makeTodayMenu();
     if (CS_SET.keywordOn) makeKeywords();
+    if (CS_SET.searchBarOn) makeSearchBar();
     if (CS_SET.adultGuideOn) makeAdultGuide();
     if (CS_SET.statusOn) makeStatus();
   }
