@@ -372,12 +372,30 @@ var CS_SET = {
     }
   }
 
+
+  /* ── (임시 12-15) 앱 이름표 확인: 검색칸에 csua 를 치면 브라우저 정보를 띄움. 확인 끝나면 지울 것 ── */
+  function makeUaCheck() {
+    document.addEventListener('input', function (e) {
+      var t = e.target;
+      if (!t || t.name !== 'keyword' || String(t.value).trim().toLowerCase() !== 'csua') return;
+      if (document.getElementById('csUaBox')) return;
+      var d = document.createElement('div'); d.id = 'csUaBox';
+      d.style.cssText = 'position:fixed;left:10px;right:10px;top:80px;z-index:2147483647;background:#fff;border:3px solid #e33;border-radius:12px;padding:16px;font-size:15px;line-height:1.5;color:#000;word-break:break-all;box-shadow:0 6px 24px rgba(0,0,0,.3)';
+      d.textContent = navigator.userAgent + '  |  ' + window.innerWidth + 'x' + window.innerHeight;
+      var x = document.createElement('button'); x.textContent = '닫기';
+      x.style.cssText = 'display:block;margin-top:12px;padding:8px 18px;border:1px solid #999;border-radius:8px;background:#f3f3f3';
+      x.onclick = function () { d.remove(); }; d.appendChild(x);
+      document.body.appendChild(d);
+    }, true);
+  }
+
   function start() {
     addCss();
     if (CS_SET.inquiryOn) makeInquiry();
     if (CS_SET.todayMenuOn) makeTodayMenu();
     if (CS_SET.keywordOn) makeKeywords();
     if (CS_SET.searchBarOn) makeSearchBar();
+    makeUaCheck(); // 임시
     if (CS_SET.adultGuideOn) makeAdultGuide();
     if (CS_SET.statusOn) makeStatus();
   }
