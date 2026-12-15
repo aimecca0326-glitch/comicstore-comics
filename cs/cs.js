@@ -11,6 +11,7 @@ var CS_SET = {
   keywordOn: true,       // 추천 키워드·인기 검색어를 매일 9시 고른 낱말로 바꿔 보이기 — false 면 카페24에 정해 둔 그대로
   searchBarOn: true,     // 검색 막대(폰=로고 아래, PC=로고 줄 오른쪽) + 창 검색칸 회색 둥근 모양 — false 면 예전 돋보기만
   appBottomHideOn: true, // 코믹툰 앱(카페24 앱, 이름표 Cafe24Plus) 안에서는 쇼핑몰 아래 단추 줄(.fixmenu) 숨김 — 앱 자체 단추 줄과 겹쳐서. false 면 그대로
+  pathFixOn: true,       // 상품 화면 경로가 「도서 업데이트」면 원래 분류(예: 만화 > 코믹순정)로 바꿔 보이기 — false 면 카페24 그대로
   adultGuideOn: true,     // 성인 인증 화면 안내 — true 모두에게 켬 / false 끔 / 'test' 는 시험 링크(?cstest=1 또는 2)를 연 기기에서만
   adultGuideVer: 1       // 모두에게 켤 때 쓸 구성 — 1 새 구성(회원가입을 맨 위로) / 2 심플(원래 화면 + 설명만)
 };
@@ -385,6 +386,63 @@ var CS_SET = {
     document.head.appendChild(st);
   }
 
+
+  /* ── 상품 화면 경로 원래 분류로 (12-15) ──
+     「도서 업데이트」(분류 200)는 최근 고친 상품을 자동으로 넣는 분류라, 분류를 모르고 들어온 손님(첫 화면·검색)에게
+     카페24가 경로를 「홈 > 도서 업데이트」로 보여 줌. 도서 업데이트 목록에서 온 게 아니면 원래 분류 경로로 바꿔 보여 줌.
+     원래 분류는 카페24 손님 화면용 공개 창구(Front API, 공개용 아이디만 씀 — 비밀 열쇠 아님)에서 읽음. */
+  var CS_FRONT = { api: 'https://comicstore.cafe24api.com/api/v2/', cid: '7T2oaWhdHZLpjqZF2dntSA', skip: { '200': 1 } };
+  function frontGet(path) {
+    return fetch(CS_FRONT.api + path, { headers: { 'X-Cafe24-Client-Id': CS_FRONT.cid } })
+      .then(function (r) { return r.ok ? r.json() : null; });
+  }
+  function catInfo(no) {
+    var key = 'csCat' + no;
+    try { var c = JSON.parse(localStorage.getItem(key) || 'null'); if (c && Date.now() - c.t < 864e5) return Promise.resolve(c.d); } catch (e) {}
+    return frontGet('categories/' + no + '?fields=category_no,category_name,category_depth,parent_category_no').then(function (j) {
+      var d = j && j.category ? { no: j.category.category_no, name: j.category.category_name, depth: j.category.category_depth, parent: j.category.parent_category_no } : null;
+      if (d) { try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), d: d })); } catch (e) {} }
+      return d;
+    });
+  }
+  function catChain(no, out) {
+    out = out || [];
+    return catInfo(no).then(function (d) {
+      if (!d) return null;
+      out.unshift(d);
+      return (d.depth > 1 && d.parent > 1 && out.length < 4) ? catChain(d.parent, out) : out;
+    });
+  }
+  function makePathFix() {
+    var ol = document.querySelector('.xans-product-headcategory ol');
+    if (!ol) return;
+    var links = ol.querySelectorAll('a'), last = null;
+    for (var i = 0; i < links.length; i++) { if (links[i].getAttribute('href') && !/displaynone/.test(links[i].closest('li') ? links[i].closest('li').className : '')) last = links[i]; }
+    if (!last || !/\/200\/|cate_no=200(\D|$)/.test(last.getAttribute('href') || '')) return;
+    var q = location.search, path = location.pathname;
+    if (/[?&]cate_no=200(\D|$)/.test(q) || /\/category\/200\//.test(path)) return;
+    var m = q.match(/[?&]product_no=(\d+)/) || path.match(/\/product\/[^\/]*\/(\d+)\//);
+    var no = (m && m[1]) || (window.iProductNo ? String(window.iProductNo) : '');
+    if (!no) return;
+    frontGet('products/' + no + '?fields=category').then(function (j) {
+      var cats = (j && j.product && j.product.category) || [];
+      var cand = cats.map(function (c) { return String(c.category_no); }).filter(function (c) { return !CS_FRONT.skip[c]; }).slice(0, 3);
+      if (!cand.length) return null;
+      return Promise.all(cand.map(function (c) { return catChain(c).catch(function () { return null; }); }));
+    }).then(function (chains) {
+      if (!chains) return;
+      var best = null;
+      chains.forEach(function (ch) { if (ch && ch.length && (!best || ch.length > best.length)) best = ch; });
+      if (!best) return;
+      var html = '<li><a href="/">홈</a></li>';
+      best.forEach(function (c) {
+        var nm = String(c.name).replace(/[<>&"]/g, '');
+        html += '<li class=""><a href="/category/' + encodeURIComponent(nm) + '/' + c.no + '/">' + nm + '</a></li>';
+      });
+      ol.innerHTML = html;
+    }).catch(function () {});
+  }
+
   function start() {
     addCss();
     if (CS_SET.inquiryOn) makeInquiry();
@@ -392,6 +450,7 @@ var CS_SET = {
     if (CS_SET.keywordOn) makeKeywords();
     if (CS_SET.searchBarOn) makeSearchBar();
     if (CS_SET.appBottomHideOn) makeAppBottomHide();
+    if (CS_SET.pathFixOn) makePathFix();
     if (CS_SET.adultGuideOn) makeAdultGuide();
     if (CS_SET.statusOn) makeStatus();
   }
