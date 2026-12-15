@@ -327,7 +327,7 @@ var CS_SET = {
 
 
   /* ── 검색 막대 (12-15) ──
-     폰(768 미만) = 로고 아래 넓은 막대, PC = 로고 줄 오른쪽 막대(돋보기 자리).
+     폰(768 미만) = 로고 아래 넓은 막대, PC = 로고 줄 오른쪽 막대(돋보기 자리, 로고 칸은 안 건드림 — 12-15 로고 작아짐 고침).
      누르면 원래 돋보기 창(추천 키워드·최근 본 상품·인기 검색어)을 열고 창 검색칸에 바로 커서를 넣음.
      창 검색칸도 같은 회색 둥근 모양으로 맞춤. 검색 자체는 카페24 그대로. */
   function makeSearchBar() {
@@ -343,8 +343,8 @@ var CS_SET = {
       + '.csSB.csMo{margin:2px 15px 12px}'
       + '@media(max-width:767px){.csPc{display:none!important}}'
       + '@media(min-width:768px){.csMo{display:none!important}.csPcHide{display:none!important}'
-      + '.topbar .csRight,.topbar .csLeft{flex:0 0 330px!important;max-width:330px!important;width:330px!important}'
-      + '.topbar .csRight ul{justify-content:flex-end}.csPc{flex:1;padding:0 4px 0 0!important}'
+      + '.topbar .csRight{position:relative}'
+      + '.topbar li.csPc{position:absolute;right:58px;top:50%;transform:translateY(-50%);width:220px;padding:0!important;z-index:2}'
       + '.csSB.csPcBar{height:42px;padding:0 16px;font-size:14px}}'
       + '.cbp-spmenu-vertical2 .searchbox .search_input .inputTypeText{background:#f3f4f3!important;border:0!important;border-radius:22px!important;height:44px!important;padding:0 18px!important;font-size:15px!important;box-shadow:none!important;outline:0!important}';
     document.head.appendChild(st);
@@ -366,10 +366,9 @@ var CS_SET = {
     if (li && li.parentNode) {
       li.classList.add('csPcHide');
       var x = document.createElement('li'); x.className = 'csPc';
-      x.appendChild(bar('csPcBar'));
+      var pb = bar('csPcBar'); pb.querySelector('span').textContent = '책 제목·작가 검색'; x.appendChild(pb);
       li.parentNode.insertBefore(x, li.parentNode.firstChild);
       var right = li.parentNode.parentNode; if (right) right.classList.add('csRight');
-      var left = topbar.querySelector('.col-2.ps-0'); if (left) left.classList.add('csLeft');
     }
   }
 
