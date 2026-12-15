@@ -10,6 +10,7 @@ var CS_SET = {
   todayMenuOn: true,     // 메뉴(☰) 맨 위 「도서 업데이트」 링크 켜기 — false 면 끔
   keywordOn: true,       // 추천 키워드·인기 검색어를 매일 9시 고른 낱말로 바꿔 보이기 — false 면 카페24에 정해 둔 그대로
   searchBarOn: true,     // 검색 막대(폰=로고 아래, PC=로고 줄 오른쪽) + 창 검색칸 회색 둥근 모양 — false 면 예전 돋보기만
+  appBottomHideOn: true, // 코믹툰 앱(카페24 앱, 이름표 Cafe24Plus) 안에서는 쇼핑몰 아래 단추 줄(.fixmenu) 숨김 — 앱 자체 단추 줄과 겹쳐서. false 면 그대로
   adultGuideOn: true,     // 성인 인증 화면 안내 — true 모두에게 켬 / false 끔 / 'test' 는 시험 링크(?cstest=1 또는 2)를 연 기기에서만
   adultGuideVer: 1       // 모두에게 켤 때 쓸 구성 — 1 새 구성(회원가입을 맨 위로) / 2 심플(원래 화면 + 설명만)
 };
@@ -373,20 +374,15 @@ var CS_SET = {
   }
 
 
-  /* ── (임시 12-15) 앱 이름표 확인: 검색칸에 csua 를 치면 브라우저 정보를 띄움. 확인 끝나면 지울 것 ── */
-  function makeUaCheck() {
-    document.addEventListener('input', function (e) {
-      var t = e.target;
-      if (!t || t.name !== 'keyword' || String(t.value).trim().toLowerCase() !== 'csua') return;
-      if (document.getElementById('csUaBox')) return;
-      var d = document.createElement('div'); d.id = 'csUaBox';
-      d.style.cssText = 'position:fixed;left:10px;right:10px;top:80px;z-index:2147483647;background:#fff;border:3px solid #e33;border-radius:12px;padding:16px;font-size:15px;line-height:1.5;color:#000;word-break:break-all;box-shadow:0 6px 24px rgba(0,0,0,.3)';
-      d.textContent = navigator.userAgent + '  |  ' + window.innerWidth + 'x' + window.innerHeight;
-      var x = document.createElement('button'); x.textContent = '닫기';
-      x.style.cssText = 'display:block;margin-top:12px;padding:8px 18px;border:1px solid #999;border-radius:8px;background:#f3f3f3';
-      x.onclick = function () { d.remove(); }; d.appendChild(x);
-      document.body.appendChild(d);
-    }, true);
+
+  /* ── 앱 안에서 아래 단추 줄 숨기기 (12-15) ──
+     코믹툰 앱은 자체 아래 단추 줄(홈·마이페이지·장바구니·알림함·더보기)이 있어 쇼핑몰 단추 줄과 두 줄로 겹침.
+     앱이 보내는 이름표(브라우저 정보)에 Cafe24Plus 가 있으면 쇼핑몰 쪽(.fixmenu)만 숨김. 브라우저 손님은 그대로. */
+  function makeAppBottomHide() {
+    if (!/Cafe24Plus/i.test(navigator.userAgent || '')) return;
+    var st = document.createElement('style');
+    st.textContent = '.fixmenu{display:none!important}';
+    document.head.appendChild(st);
   }
 
   function start() {
@@ -395,7 +391,7 @@ var CS_SET = {
     if (CS_SET.todayMenuOn) makeTodayMenu();
     if (CS_SET.keywordOn) makeKeywords();
     if (CS_SET.searchBarOn) makeSearchBar();
-    makeUaCheck(); // 임시
+    if (CS_SET.appBottomHideOn) makeAppBottomHide();
     if (CS_SET.adultGuideOn) makeAdultGuide();
     if (CS_SET.statusOn) makeStatus();
   }
