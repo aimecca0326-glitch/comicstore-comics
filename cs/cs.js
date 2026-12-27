@@ -13,7 +13,8 @@ var CS_SET = {
   appBottomHideOn: true, // 코믹툰 앱(카페24 앱, 이름표 Cafe24Plus) 안에서는 쇼핑몰 아래 단추 줄(.fixmenu) 숨김 — 앱 자체 단추 줄과 겹쳐서. false 면 그대로
   pathFixOn: true,       // 상품 화면 경로가 「도서 업데이트」면 원래 분류(예: 만화 > 코믹순정)로 바꿔 보이기 — false 면 카페24 그대로
   adultGuideOn: true,     // 성인 인증 화면 안내 — true 모두에게 켬 / false 끔 / 'test' 는 시험 링크(?cstest=1 또는 2)를 연 기기에서만
-  adultGuideVer: 1       // 모두에게 켤 때 쓸 구성 — 1 새 구성(회원가입을 맨 위로) / 2 심플(원래 화면 + 설명만)
+  adultGuideVer: 1,      // 모두에게 켤 때 쓸 구성 — 1 새 구성(회원가입을 맨 위로) / 2 심플(원래 화면 + 설명만)
+  recentTagOn: true      // 성인 인증 화면 카카오·네이버 단추에 로그인 화면처럼 「최근 이용」 꼬리표 — false 면 끔 (12-27)
 };
 /* ─────────────────────────────────────────────── */
 
@@ -247,6 +248,26 @@ var CS_SET = {
       if (nv) nv.innerHTML = '네이버로 시작하기';
       util.insertBefore(wrap, join.parentNode);
       sns.style.display = 'none';
+      // 「최근 이용」 꼬리표 (12-27) — 로그인 화면과 같은 기록(카페24 쿠키 ec_login_recent_{샵번호}, 로그인 성공 때만 남음)을 읽음. 기록 없으면 안 붙임
+      if (CS_SET.recentTagOn) try {
+        var shopNo = (window.CAFE24 && CAFE24.SDE_SHOP_NUM) || 1;
+        var rm = document.cookie.match(new RegExp('(?:^|;\\s*)ec_login_recent_' + shopNo + '=([^;]*)'));
+        var rv = rm ? decodeURIComponent(rm[1]).toLowerCase() : '';
+        var rb = rv === 'kakao' ? kk : rv === 'naver' ? nv : null;
+        if (rb) {
+          var rs = document.createElement('style');
+          rs.textContent = ''
+            + '.cs-adult2 .login__util .wrap_sns_log a.cs-has-recent{position:relative!important;overflow:visible!important;margin-top:14px!important}'
+            + '.cs-recent{position:absolute;top:-18px;right:12px;z-index:1;display:flex;align-items:center;min-height:28px;padding:4px 11px;border-radius:7px;background:#30343b;color:#fff!important;font-size:13px!important;font-weight:600!important;line-height:20px;white-space:nowrap;pointer-events:none;box-sizing:border-box}'
+            + '.cs-recent::after{content:"";position:absolute;right:16px;bottom:-4px;width:8px;height:8px;background:#30343b;transform:rotate(45deg)}';
+          document.head.appendChild(rs);
+          var rt = document.createElement('span');
+          rt.className = 'cs-recent';
+          rt.textContent = '최근 이용';
+          rb.appendChild(rt);
+          rb.className += ' cs-has-recent';
+        }
+      } catch (e) {}
     }
     fs.insertBefore(util, login);
 
