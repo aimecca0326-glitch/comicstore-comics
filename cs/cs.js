@@ -494,7 +494,7 @@ var CS_SET = {
     ed.events.on('image.loaded', function (q) {
       var m = q && q[0];
       if (!m || !/^http/.test(m.src) || m.style.width) return;
-      m.style.width = Math.min(400, m.naturalWidth || 400) + 'px'; m.style.maxWidth = '100%'; m.style.display = 'block';
+      m.style.width = Math.min(400, m.naturalWidth || 400) + 'px'; if (/^\/\//.test(m.getAttribute('src'))) m.setAttribute('src', 'https:' + m.getAttribute('src')); m.style.maxWidth = '100%'; m.style.display = 'block';
       if (f.className.indexOf('cs-tall') < 0) f.className += ' cs-tall';
       setTimeout(function () {
         ed.image.exitEdit(true); ed.popups.hideAll();
