@@ -18,6 +18,7 @@ var CS_SET = {
   boardWriteTopOn: true, // 상품문의 목록 「글쓰기」 버튼을 제목 바로 아래로 — false 면 카페24 그대로 맨 아래 (12-29)
   replyWordOn: true,     // 답글 쓸 때 카페24가 넣는 영어 「[ Original Message ]」를 「[ 문의하신 내용 ]」으로 — false 면 영어 그대로 (12-29)
   replyWriteOn: true,    // 상품문의 답글 화면 단순하게(글 칸 낮게·글꼴 단추·UCC·비밀번호·목록 빼기) — false 면 카페24 그대로 (12-29)
+  boardPhotoOn: true,    // 상품문의에 사진: 관리자는 글 칸 위 「사진 넣기」, 손님은 「사진 첨부」 칸(3장까지) — false 면 둘 다 숨김 (12-29)
   boardWriteOn: true     // 상품문의 글쓰기 화면 단순하게(글꼴 단추·UCC·목록 빼기, 비밀글 기본) — false 면 카페24 그대로 (12-29)
 };
 /* ─────────────────────────────────────────────── */
@@ -468,6 +469,46 @@ var CS_SET = {
     }).catch(function () {});
   }
 
+  /* 관리자용 「사진 넣기」: 카페24 편집기의 사진 올리기를 그대로 쓴다. 큰 사진은 긴 쪽 1600px 로 줄여서 올림(편집기 한도 5MB) */
+  function photoButton(f) {
+    var E = window.FroalaEditor, ed = E && E.INSTANCES && E.INSTANCES[0], box = f.querySelector('.fr-box');
+    if (!ed || !ed.image || !ed.opts || !ed.opts.imageUpload || !box) return false;
+    if (document.getElementById('csPhoto')) return true;
+    var b = document.createElement('button'), i = document.createElement('input');
+    b.type = 'button'; b.id = 'csPhoto'; b.textContent = '사진 넣기';
+    b.style.cssText = 'display:block;margin:0 0 8px;padding:8px 16px;border:1px solid #222;background:#fff;color:#222;font-size:14px;line-height:1.4;cursor:pointer';
+    i.type = 'file'; i.accept = 'image/*'; i.id = 'csPhotoFile'; i.style.display = 'none';
+    b.onclick = function () { i.value = ''; i.click(); };
+    function send(file) { ed.events.focus(); ed.image.upload([file]); }
+    i.onchange = function () {
+      var file = i.files && i.files[0]; if (!file) return;
+      if (file.size < 1500000 || !window.createImageBitmap) { send(file); return; }
+      createImageBitmap(file).then(function (m) {
+        var k = Math.min(1, 1600 / Math.max(m.width, m.height)), c = document.createElement('canvas');
+        c.width = Math.round(m.width * k); c.height = Math.round(m.height * k);
+        var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(m, 0, 0, c.width, c.height);
+        c.toBlob(function (o) { send(o ? new File([o], 'photo.jpg', { type: 'image/jpeg' }) : file); }, 'image/jpeg', 0.88);
+      })['catch'](function () { send(file); });
+    };
+    box.parentNode.insertBefore(b, box);
+    f.parentNode.insertBefore(i, f);   /* 폼 밖에 두어 글 등록 때 같이 보내지지 않게 */
+    return true;
+  }
+
+  /* 손님용 「사진 첨부」: 카페24 첨부 칸을 하나만 보이고, 사진을 고르면 다음 칸이 나온다(3장까지) */
+  function photoRows(f) {
+    var rows = [].slice.call(f.querySelectorAll('tr.file'), 0, 3);
+    rows.forEach(function (r, n) {
+      var i = r.querySelector('input[type="file"]'), h = r.querySelector('th');
+      if (!i) return;
+      i.accept = 'image/*';
+      if (h) { h.textContent = n ? '사진 ' + (n + 1) : '사진 첨부'; if (!n) { var p = document.createElement('span'); p.className = 'cs-hint'; p.textContent = '없으면 비워 두세요'; h.appendChild(p); } }
+      if (!n) r.className += ' cs-file';
+      i.addEventListener('change', function () { var x = rows[n + 1]; if (i.files && i.files.length && x && x.className.indexOf('cs-file') < 0) x.className += ' cs-file'; });
+    });
+    return rows;
+  }
+
   /* 편집기 안쪽 높이 맞추기: 카페24 편집기가 늦게 자기 높이(440px)를 다시 넣어 빈칸에도 스크롤 막대가 생겨서, 안쪽에 스타일 한 줄을 넣고 10초쯤 지켜본다 */
   function lowBody(d, h) {
     if (d.getElementById('csLow')) return;
@@ -484,7 +525,7 @@ var CS_SET = {
     var bn = (location.search.match(/[?&]board_no=(\d+)/) || [])[1] || (f.querySelector('[name="board_no"]') || {}).value;
     if (String(bn) !== '6') return;
     var s = document.createElement('style');
-    s.textContent = '#boardWriteForm tr.ucc,#boardWriteForm tr.file,#boardWriteForm .fr-toolbar,#boardWriteForm .fr-second-toolbar,#boardWriteForm .fr-counter{display:none!important}'
+    s.textContent = '#boardWriteForm tr.ucc,#boardWriteForm tr.file:not(.cs-file),#boardWriteForm .fr-toolbar,#boardWriteForm .fr-second-toolbar,#boardWriteForm .fr-counter{display:none!important}'
       + '#boardWriteForm .fr-box{border:1px solid #d5d5d5!important;border-radius:0!important}'
       + '#boardWriteForm .fr-wrapper{border:0!important;border-radius:0!important}'
       + '#boardWriteForm .fr-wrapper,#boardWriteForm .fr-wrapper iframe{height:170px!important;min-height:0!important;max-height:170px!important}'
@@ -509,11 +550,12 @@ var CS_SET = {
       if (lab && lab.parentNode === pub.parentNode && sec.parentNode === pub.parentNode) { pub.parentNode.insertBefore(sec, pub); pub.parentNode.insertBefore(lab, pub); pub.parentNode.insertBefore(document.createTextNode(' '), pub); }
       if (sth) { sth.style.display = 'none'; pub.parentNode.style.paddingTop = '14px'; }
     }
+    var fr = CS_SET.boardPhotoOn ? photoRows(f) : [];
     /* 문의 내용 칸이 낮아져서, 길게 쓰면 칸 안에서 위아래로 밀어 볼 수 있게 (편집기가 늦게 떠서 잠깐 기다림) */
     var n = 0, tm = setInterval(function () {
       var i = f.querySelector('.fr-wrapper iframe'), d = null;
       try { d = i && i.contentDocument; } catch (e) {}
-      if (d && d.body && d.body.className.indexOf('fr-') >= 0) { lowBody(d, 126); if (++n > 40) clearInterval(tm); }
+      if (d && d.body && d.body.className.indexOf('fr-') >= 0) { lowBody(d, 126); if (CS_SET.boardPhotoOn && photoButton(f)) fr.forEach(function (r) { r.className = r.className.replace(' cs-file', ''); }); if (++n > 40) clearInterval(tm); }
       else if (++n > 60) clearInterval(tm);
     }, 250);
     var box = f.querySelector('.list_warp'), pn = f.querySelector('[name="product_no"]');
@@ -561,7 +603,7 @@ var CS_SET = {
     var bn = (location.search.match(/[?&]board_no=(\d+)/) || [])[1] || (f.querySelector('[name="board_no"]') || {}).value;
     if (String(bn) !== '6') return;
     var s = document.createElement('style');
-    s.textContent = '#boardWriteForm tr.ucc,#boardWriteForm tr.file,#boardWriteForm .fr-toolbar,#boardWriteForm .fr-second-toolbar,#boardWriteForm .fr-counter{display:none!important}'
+    s.textContent = '#boardWriteForm tr.ucc,#boardWriteForm tr.file:not(.cs-file),#boardWriteForm .fr-toolbar,#boardWriteForm .fr-second-toolbar,#boardWriteForm .fr-counter{display:none!important}'
       + '#boardWriteForm .fr-box{border:1px solid #d5d5d5!important;border-radius:0!important}'
       + '#boardWriteForm .fr-wrapper{border:0!important;border-radius:0!important}'
       + '#boardWriteForm .fr-wrapper,#boardWriteForm .fr-wrapper iframe{height:220px!important;min-height:0!important;max-height:220px!important}';
@@ -573,7 +615,7 @@ var CS_SET = {
     var n = 0, tm = setInterval(function () {
       var i = f.querySelector('.fr-wrapper iframe'), d = null;
       try { d = i && i.contentDocument; } catch (e) {}
-      if (d && d.body && d.body.className.indexOf('fr-') >= 0) { lowBody(d, 176); if (++n > 40) clearInterval(tm); }
+      if (d && d.body && d.body.className.indexOf('fr-') >= 0) { lowBody(d, 176); if (CS_SET.boardPhotoOn) photoButton(f); if (++n > 40) clearInterval(tm); }
       else if (++n > 60) clearInterval(tm);
     }, 250);
   }
