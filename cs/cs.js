@@ -17,6 +17,7 @@ var CS_SET = {
   recentTagOn: true,     // 성인 인증 화면 카카오·네이버 단추에 로그인 화면처럼 「최근 이용」 꼬리표 — false 면 끔 (12-27)
   boardWriteTopOn: true, // 상품문의 목록 「글쓰기」 버튼을 제목 바로 아래로 — false 면 카페24 그대로 맨 아래 (12-29)
   replyWordOn: true,     // 답글 쓸 때 카페24가 넣는 영어 「[ Original Message ]」를 「[ 문의하신 내용 ]」으로 — false 면 영어 그대로 (12-29)
+  replyWriteOn: true,    // 상품문의 답글 화면 단순하게(글 칸 낮게·글꼴 단추·UCC·비밀번호·목록 빼기) — false 면 카페24 그대로 (12-29)
   boardWriteOn: true     // 상품문의 글쓰기 화면 단순하게(글꼴 단추·UCC·목록 빼기, 비밀글 기본) — false 면 카페24 그대로 (12-29)
 };
 /* ─────────────────────────────────────────────── */
@@ -544,6 +545,30 @@ var CS_SET = {
     var tm = setInterval(function () { if (fix() || ++n > 60) clearInterval(tm); }, 250);
   }
 
+  /* 상품문의 답글 화면 단순하게 (12-29 사장님): 답글 쓰기(reply.html)·상품문의(6)에서만. 숨기기만 하고 보내는 칸은 그대로 둔다. 비밀번호는 빈칸이어도 등록됨(글 40601) */
+  function makeReplyWrite() {
+    var f = document.getElementById('boardWriteForm');
+    if (!f || !/\/reply\.html$/.test(location.pathname)) return;
+    var bn = (location.search.match(/[?&]board_no=(\d+)/) || [])[1] || (f.querySelector('[name="board_no"]') || {}).value;
+    if (String(bn) !== '6') return;
+    var s = document.createElement('style');
+    s.textContent = '#boardWriteForm tr.ucc,#boardWriteForm tr.file,#boardWriteForm .fr-toolbar,#boardWriteForm .fr-second-toolbar,#boardWriteForm .fr-counter{display:none!important}'
+      + '#boardWriteForm .fr-box{border:1px solid #d5d5d5!important;border-radius:0!important}'
+      + '#boardWriteForm .fr-wrapper{border:0!important;border-radius:0!important}'
+      + '#boardWriteForm .fr-wrapper,#boardWriteForm .fr-wrapper iframe{height:220px!important;min-height:0!important;max-height:220px!important}';
+    document.head.appendChild(s);
+    var pw = document.getElementById('password'), pr = pw && pw.closest('tr');
+    if (pr && !/isFill/.test(pw.getAttribute('fw-filter') || '')) pr.style.display = 'none';
+    [].forEach.call(f.querySelectorAll('.ec-base-button a'), function (a) { if (a.textContent.trim() === '목록') a.style.display = 'none'; });
+    /* 길게 쓰면 칸 안에서 밀어 볼 수 있게 */
+    var n = 0, tm = setInterval(function () {
+      var i = f.querySelector('.fr-wrapper iframe'), d = null;
+      try { d = i && i.contentDocument; } catch (e) {}
+      if (d && d.body && d.body.className.indexOf('fr-') >= 0) { d.documentElement.style.setProperty('overflow-y', 'auto', 'important'); d.body.style.setProperty('height', 'auto', 'important'); d.body.style.setProperty('min-height', '176px', 'important'); clearInterval(tm); }
+      else if (++n > 60) clearInterval(tm);
+    }, 250);
+  }
+
   function start() {
     addCss();
     if (CS_SET.inquiryOn) makeInquiry();
@@ -557,6 +582,7 @@ var CS_SET = {
     if (CS_SET.boardWriteTopOn) makeBoardWriteTop();
     if (CS_SET.replyWordOn) makeReplyWord();
     if (CS_SET.boardWriteOn) makeBoardWrite();
+    if (CS_SET.replyWriteOn) makeReplyWrite();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
