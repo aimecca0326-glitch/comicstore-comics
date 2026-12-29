@@ -521,7 +521,17 @@ var CS_SET = {
       i.accept = 'image/*';
       if (h) { h.textContent = n ? '사진 ' + (n + 1) : '사진 첨부'; if (!n) { var p = document.createElement('span'); p.className = 'cs-hint'; p.textContent = '없으면 비워 두세요'; h.appendChild(p); } }
       if (!n) r.className += ' cs-file';
-      i.addEventListener('change', function () { var x = rows[n + 1]; if (i.files && i.files.length && x && x.className.indexOf('cs-file') < 0) x.className += ' cs-file'; });
+      i.addEventListener('change', function () {
+        /* 고른 사진을 바로 아래에 작게 보여 준다 (12-29 사장님 「사진이 안보이네」) */
+        var pic = r.querySelector('.cs-pic'), one = i.files && i.files[0];
+        if (pic) { URL.revokeObjectURL(pic.src); pic.parentNode.removeChild(pic); }
+        if (one && /^image\//.test(one.type)) {
+          pic = document.createElement('img'); pic.className = 'cs-pic'; pic.alt = '고른 사진';
+          pic.style.cssText = 'display:block;margin:8px 0 0;max-width:160px;max-height:160px;border:1px solid #d5d5d5';
+          pic.onerror = function () { if (pic.parentNode) pic.parentNode.removeChild(pic); };   /* 브라우저가 못 여는 사진(HEIC 등)은 이름만 */
+          pic.src = URL.createObjectURL(one); i.parentNode.appendChild(pic);
+        }
+        var x = rows[n + 1]; if (i.files && i.files.length && x && x.className.indexOf('cs-file') < 0) x.className += ' cs-file'; });
     });
     return rows;
   }
