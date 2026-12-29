@@ -468,6 +468,15 @@ var CS_SET = {
     }).catch(function () {});
   }
 
+  /* 편집기 안쪽 높이 맞추기: 카페24 편집기가 늦게 자기 높이(440px)를 다시 넣어 빈칸에도 스크롤 막대가 생겨서, 안쪽에 스타일 한 줄을 넣고 10초쯤 지켜본다 */
+  function lowBody(d, h) {
+    if (d.getElementById('csLow')) return;
+    var t = d.createElement('style');
+    t.id = 'csLow';
+    t.textContent = 'html{overflow-y:auto!important;height:auto!important;min-height:0!important}body{height:auto!important;min-height:' + h + 'px!important}';
+    (d.head || d.documentElement).appendChild(t);
+  }
+
   /* 상품문의 글쓰기 단순하게 (12-29 사장님): 새 글 쓰기(write.html)·상품문의(6)에서만. 숨기기와 이름표만 바꾸고 보내는 칸은 그대로 둔다 */
   function makeBoardWrite() {
     var f = document.getElementById('boardWriteForm');
@@ -504,7 +513,7 @@ var CS_SET = {
     var n = 0, tm = setInterval(function () {
       var i = f.querySelector('.fr-wrapper iframe'), d = null;
       try { d = i && i.contentDocument; } catch (e) {}
-      if (d && d.body && d.body.className.indexOf('fr-') >= 0) { d.documentElement.style.setProperty('overflow-y', 'auto', 'important'); d.body.style.setProperty('height', 'auto', 'important'); d.body.style.setProperty('min-height', '126px', 'important'); clearInterval(tm); }
+      if (d && d.body && d.body.className.indexOf('fr-') >= 0) { lowBody(d, 126); if (++n > 40) clearInterval(tm); }
       else if (++n > 60) clearInterval(tm);
     }, 250);
     var box = f.querySelector('.list_warp'), pn = f.querySelector('[name="product_no"]');
@@ -564,7 +573,7 @@ var CS_SET = {
     var n = 0, tm = setInterval(function () {
       var i = f.querySelector('.fr-wrapper iframe'), d = null;
       try { d = i && i.contentDocument; } catch (e) {}
-      if (d && d.body && d.body.className.indexOf('fr-') >= 0) { d.documentElement.style.setProperty('overflow-y', 'auto', 'important'); d.body.style.setProperty('height', 'auto', 'important'); d.body.style.setProperty('min-height', '176px', 'important'); clearInterval(tm); }
+      if (d && d.body && d.body.className.indexOf('fr-') >= 0) { lowBody(d, 176); if (++n > 40) clearInterval(tm); }
       else if (++n > 60) clearInterval(tm);
     }, 250);
   }
