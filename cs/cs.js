@@ -501,7 +501,7 @@ var CS_SET = {
     var n = 0, tm = setInterval(function () {
       var i = f.querySelector('.fr-wrapper iframe'), d = null;
       try { d = i && i.contentDocument; } catch (e) {}
-      if (d && d.body && d.body.className.indexOf('fr-') >= 0) { d.documentElement.style.setProperty('overflow-y', 'auto', 'important'); clearInterval(tm); }
+      if (d && d.body && d.body.className.indexOf('fr-') >= 0) { d.documentElement.style.setProperty('overflow-y', 'auto', 'important'); d.body.style.setProperty('height', 'auto', 'important'); d.body.style.setProperty('min-height', '126px', 'important'); clearInterval(tm); }
       else if (++n > 60) clearInterval(tm);
     }, 250);
     var box = f.querySelector('.list_warp'), pn = f.querySelector('[name="product_no"]');
