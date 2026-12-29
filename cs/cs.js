@@ -15,6 +15,7 @@ var CS_SET = {
   adultGuideOn: true,     // 성인 인증 화면 안내 — true 모두에게 켬 / false 끔 / 'test' 는 시험 링크(?cstest=1 또는 2)를 연 기기에서만
   adultGuideVer: 1,      // 모두에게 켤 때 쓸 구성 — 1 새 구성(회원가입을 맨 위로) / 2 심플(원래 화면 + 설명만)
   recentTagOn: true,     // 성인 인증 화면 카카오·네이버 단추에 로그인 화면처럼 「최근 이용」 꼬리표 — false 면 끔 (12-27)
+  boardWriteTopOn: true, // 상품문의 목록 「글쓰기」 버튼을 제목 바로 아래로 — false 면 카페24 그대로 맨 아래 (12-29)
   boardWriteOn: true     // 상품문의 글쓰기 화면 단순하게(글꼴 단추·UCC·목록 빼기, 비밀글 기본) — false 면 카페24 그대로 (12-29)
 };
 /* ─────────────────────────────────────────────── */
@@ -513,6 +514,16 @@ var CS_SET = {
     });
   }
 
+  /* 상품문의 목록 「글쓰기」 버튼을 맨 위로 (12-29 사장님 「버튼만 위로 올리자」). 버튼 자리만 옮긴다 */
+  function makeBoardWriteTop() {
+    if (/\/(read|write|modify|reply)\.html$/.test(location.pathname)) return;
+    var b = document.querySelector('.xans-board-buttonlist-6'), l = document.querySelector('.xans-board-list-6');
+    if (!b || !l || !b.querySelector('a.write')) return;
+    b.style.setProperty('margin', '0 0 16px', 'important');
+    b.style.setProperty('padding', '0', 'important');
+    l.parentNode.insertBefore(b, l);
+  }
+
   function start() {
     addCss();
     if (CS_SET.inquiryOn) makeInquiry();
@@ -523,6 +534,7 @@ var CS_SET = {
     if (CS_SET.pathFixOn) makePathFix();
     if (CS_SET.adultGuideOn) makeAdultGuide();
     if (CS_SET.statusOn) makeStatus();
+    if (CS_SET.boardWriteTopOn) makeBoardWriteTop();
     if (CS_SET.boardWriteOn) makeBoardWrite();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
