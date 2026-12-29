@@ -16,6 +16,7 @@ var CS_SET = {
   adultGuideVer: 1,      // 모두에게 켤 때 쓸 구성 — 1 새 구성(회원가입을 맨 위로) / 2 심플(원래 화면 + 설명만)
   recentTagOn: true,     // 성인 인증 화면 카카오·네이버 단추에 로그인 화면처럼 「최근 이용」 꼬리표 — false 면 끔 (12-27)
   boardWriteTopOn: true, // 상품문의 목록 「글쓰기」 버튼을 제목 바로 아래로 — false 면 카페24 그대로 맨 아래 (12-29)
+  replyWordOn: true,     // 답글 쓸 때 카페24가 넣는 영어 「[ Original Message ]」를 「[ 문의하신 내용 ]」으로 — false 면 영어 그대로 (12-29)
   boardWriteOn: true     // 상품문의 글쓰기 화면 단순하게(글꼴 단추·UCC·목록 빼기, 비밀글 기본) — false 면 카페24 그대로 (12-29)
 };
 /* ─────────────────────────────────────────────── */
@@ -524,6 +525,25 @@ var CS_SET = {
     l.parentNode.insertBefore(b, l);
   }
 
+  /* 답글 화면의 영어 「[ Original Message ]」를 우리말로 (12-29 사장님). 원래 칸(textarea)과 편집기 화면 두 곳의 글자만 바꾼다 */
+  function makeReplyWord() {
+    if (!/\/reply\.html$/.test(location.pathname)) return;
+    var EN = /\[\s*Original Message\s*\]/, KO = '[ 문의하신 내용 ]';
+    var ta = document.getElementById('content'), n = 0;
+    if (!ta) return;
+    function fix() {
+      if (EN.test(ta.value)) ta.value = ta.value.replace(EN, KO);
+      var i = document.getElementById('content_IFRAME'), d = null;
+      try { d = i && i.contentDocument; } catch (e) {}
+      if (!d || !d.body) return false;
+      var w = d.createTreeWalker(d.body, 4, null, false), t;
+      while ((t = w.nextNode())) { if (EN.test(t.nodeValue)) { t.nodeValue = t.nodeValue.replace(EN, KO); return true; } }
+      return d.body.textContent.indexOf(KO) >= 0;
+    }
+    if (fix()) return;
+    var tm = setInterval(function () { if (fix() || ++n > 60) clearInterval(tm); }, 250);
+  }
+
   function start() {
     addCss();
     if (CS_SET.inquiryOn) makeInquiry();
@@ -535,6 +555,7 @@ var CS_SET = {
     if (CS_SET.adultGuideOn) makeAdultGuide();
     if (CS_SET.statusOn) makeStatus();
     if (CS_SET.boardWriteTopOn) makeBoardWriteTop();
+    if (CS_SET.replyWordOn) makeReplyWord();
     if (CS_SET.boardWriteOn) makeBoardWrite();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
