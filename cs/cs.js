@@ -14,7 +14,8 @@ var CS_SET = {
   pathFixOn: true,       // 상품 화면 경로가 「도서 업데이트」면 원래 분류(예: 만화 > 코믹순정)로 바꿔 보이기 — false 면 카페24 그대로
   adultGuideOn: true,     // 성인 인증 화면 안내 — true 모두에게 켬 / false 끔 / 'test' 는 시험 링크(?cstest=1 또는 2)를 연 기기에서만
   adultGuideVer: 1,      // 모두에게 켤 때 쓸 구성 — 1 새 구성(회원가입을 맨 위로) / 2 심플(원래 화면 + 설명만)
-  recentTagOn: true      // 성인 인증 화면 카카오·네이버 단추에 로그인 화면처럼 「최근 이용」 꼬리표 — false 면 끔 (12-27)
+  recentTagOn: true,     // 성인 인증 화면 카카오·네이버 단추에 로그인 화면처럼 「최근 이용」 꼬리표 — false 면 끔 (12-27)
+  boardWriteOn: true     // 상품문의 글쓰기 화면 단순하게(글꼴 단추·UCC·목록 빼기, 비밀글 기본) — false 면 카페24 그대로 (12-29)
 };
 /* ─────────────────────────────────────────────── */
 
@@ -464,6 +465,54 @@ var CS_SET = {
     }).catch(function () {});
   }
 
+  /* 상품문의 글쓰기 단순하게 (12-29 사장님): 새 글 쓰기(write.html)·상품문의(6)에서만. 숨기기와 이름표만 바꾸고 보내는 칸은 그대로 둔다 */
+  function makeBoardWrite() {
+    var f = document.getElementById('boardWriteForm');
+    if (!f || !/\/write\.html$/.test(location.pathname)) return;
+    var bn = (location.search.match(/[?&]board_no=(\d+)/) || [])[1] || (f.querySelector('[name="board_no"]') || {}).value;
+    if (String(bn) !== '6') return;
+    var s = document.createElement('style');
+    s.textContent = '#boardWriteForm tr.ucc,#boardWriteForm tr.file,#boardWriteForm .fr-toolbar,#boardWriteForm .fr-second-toolbar,#boardWriteForm .fr-counter{display:none!important}'
+      + '#boardWriteForm .fr-box{border:1px solid #d5d5d5!important;border-radius:0!important}'
+      + '#boardWriteForm .fr-wrapper{border:0!important;border-radius:0!important}'
+      + '#boardWriteForm .fr-wrapper,#boardWriteForm .fr-wrapper iframe{height:170px!important;min-height:0!important;max-height:170px!important}'
+      + '#boardWriteForm #privacy_agreement{height:48px!important;min-height:0!important;overflow:auto;font-size:11px;color:#999}'
+      + '#boardWriteForm .cs-hint{margin-left:4px;color:#888;font-weight:400;font-size:12px}'
+      + '#boardWriteForm .cs-go{background:#222!important;color:#fff!important;font-weight:700}';
+    document.head.appendChild(s);
+    function row(id) { var e = document.getElementById(id); return e && f.contains(e) ? e.closest('tr') : null; }
+    function label(id, t, hint) {
+      var r = row(id), h = r && r.querySelector('th'); if (!h) return;
+      h.textContent = t;
+      if (hint) { var p = document.createElement('span'); p.className = 'cs-hint'; p.textContent = hint; h.appendChild(p); }
+    }
+    label('writer', '이름'); label('email1', '이메일', '이메일로 자동알림'); label('content', '문의 내용');
+    var pw = row('password'), info = pw && pw.querySelector('.txtInfo');
+    if (info) info.style.display = 'none';
+    var ag = f.querySelector('tr.agree th'); if (ag) ag.textContent = '개인정보 동의';
+    var sec = document.getElementById('secure1'), pub = document.getElementById('secure0');
+    if (sec && pub) {
+      if (pub.checked) sec.checked = true;
+      var lab = f.querySelector('label[for="secure1"]'), sth = sec.closest('tr') && sec.closest('tr').querySelector('th');
+      if (lab && lab.parentNode === pub.parentNode && sec.parentNode === pub.parentNode) { pub.parentNode.insertBefore(sec, pub); pub.parentNode.insertBefore(lab, pub); pub.parentNode.insertBefore(document.createTextNode(' '), pub); }
+      if (sth) { sth.style.display = 'none'; pub.parentNode.style.paddingTop = '14px'; }
+    }
+    /* 문의 내용 칸이 낮아져서, 길게 쓰면 칸 안에서 위아래로 밀어 볼 수 있게 (편집기가 늦게 떠서 잠깐 기다림) */
+    var n = 0, tm = setInterval(function () {
+      var i = f.querySelector('.fr-wrapper iframe'), d = null;
+      try { d = i && i.contentDocument; } catch (e) {}
+      if (d && d.body && d.body.className.indexOf('fr-') >= 0) { d.documentElement.style.setProperty('overflow-y', 'auto', 'important'); clearInterval(tm); }
+      else if (++n > 60) clearInterval(tm);
+    }, 250);
+    var box = f.querySelector('.list_warp'), pn = f.querySelector('[name="product_no"]');
+    if (box && !(pn && Number(pn.value) > 0) && !/[?&]product_no=[1-9]/.test(location.search)) box.style.display = 'none';
+    [].forEach.call(f.querySelectorAll('.ec-base-button a'), function (a) {
+      var t = a.textContent.trim();
+      if (t === '목록') a.style.display = 'none';
+      if (t === '등록') a.className += ' cs-go';
+    });
+  }
+
   function start() {
     addCss();
     if (CS_SET.inquiryOn) makeInquiry();
@@ -474,6 +523,7 @@ var CS_SET = {
     if (CS_SET.pathFixOn) makePathFix();
     if (CS_SET.adultGuideOn) makeAdultGuide();
     if (CS_SET.statusOn) makeStatus();
+    if (CS_SET.boardWriteOn) makeBoardWrite();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
