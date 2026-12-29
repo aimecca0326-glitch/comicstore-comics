@@ -590,6 +590,13 @@ var CS_SET = {
       if (hint) { var p = document.createElement('span'); p.className = 'cs-hint'; p.textContent = hint; h.appendChild(p); }
     }
     label('writer', '이름'); label('email1', '이메일', '답변 알림 받기'); label('content', '문의 내용');
+    /* 이메일 뒤쪽은 처음부터 「직접입력」 (12-29 사장님). 고르기 이벤트를 부르면 커서가 그 칸으로 튀어서, 값과 잠금만 바꾼다 */
+    function mailFree() {
+      var q = document.getElementById('email3'), e2 = document.getElementById('email2');
+      if (!q || !e2 || e2.value || (q.value && q.value !== 'etc') || !q.querySelector('option[value="etc"]')) return;
+      q.value = 'etc'; e2.readOnly = false;
+    }
+    mailFree(); setTimeout(mailFree, 1200);
     var pw = row('password'), info = pw && pw.querySelector('.txtInfo');
     if (info) info.style.display = 'none';
     var ag = f.querySelector('tr.agree th'); if (ag) ag.textContent = '개인정보 동의';
