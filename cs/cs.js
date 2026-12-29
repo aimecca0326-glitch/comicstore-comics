@@ -490,6 +490,23 @@ var CS_SET = {
         c.toBlob(function (o) { send(o ? new File([o], 'photo.jpg', { type: 'image/jpeg' }) : file); }, 'image/jpeg', 0.88);
       })['catch'](function () { send(file); });
     };
+    /* 다 올라가면: 폭 400px, 글 칸 높이 키우기, 파란 테두리 닫기, 사진 다음 줄에 커서 (메일에서도 글이 사진 옆에 붙지 않게 새 문단) */
+    ed.events.on('image.loaded', function (q) {
+      var m = q && q[0];
+      if (!m || !/^http/.test(m.src) || m.style.width) return;
+      m.style.width = Math.min(400, m.naturalWidth || 400) + 'px'; m.style.maxWidth = '100%'; m.style.display = 'block';
+      if (f.className.indexOf('cs-tall') < 0) f.className += ' cs-tall';
+      setTimeout(function () {
+        ed.image.exitEdit(true); ed.popups.hideAll();
+        var k = m, body = m.ownerDocument.body, t = m.ownerDocument.createElement('p');
+        while (k.parentNode && k.parentNode !== body) k = k.parentNode;
+        t.innerHTML = '<br>'; body.insertBefore(t, k.nextSibling);
+        ed.selection.setAtStart(t); ed.selection.restore(); ed.undo.saveStep();
+      }, 300);
+    });
+    var st = document.createElement('style');
+    st.textContent = '#boardWriteForm.cs-tall .fr-wrapper,#boardWriteForm.cs-tall .fr-wrapper iframe{height:460px!important;max-height:460px!important}';
+    document.head.appendChild(st);
     box.parentNode.insertBefore(b, box);
     f.parentNode.insertBefore(i, f);   /* 폼 밖에 두어 글 등록 때 같이 보내지지 않게 */
     return true;
