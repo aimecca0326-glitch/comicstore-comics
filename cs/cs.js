@@ -476,7 +476,7 @@ var CS_SET = {
       + '#boardWriteForm .fr-box{border:1px solid #d5d5d5!important;border-radius:0!important}'
       + '#boardWriteForm .fr-wrapper{border:0!important;border-radius:0!important}'
       + '#boardWriteForm .fr-wrapper,#boardWriteForm .fr-wrapper iframe{height:170px!important;min-height:0!important;max-height:170px!important}'
-      + '#boardWriteForm #privacy_agreement{height:48px!important;min-height:0!important;overflow:auto;font-size:11px;color:#999}'
+      + '#boardWriteForm #privacy_agreement{width:auto!important;max-width:560px!important;box-sizing:border-box;height:48px!important;min-height:0!important;overflow:auto;font-size:11px;color:#999}'
       + '#boardWriteForm .cs-hint{margin-left:4px;color:#888;font-weight:400;font-size:12px}'
       + '#boardWriteForm .cs-go{background:#222!important;color:#fff!important;font-weight:700}';
     document.head.appendChild(s);
