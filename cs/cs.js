@@ -521,8 +521,8 @@ var CS_SET = {
     pics.id = 'csPics'; bar.id = 'csBar'; b.type = 'button'; h.className = 'cs-hint';
     bar.appendChild(b); bar.appendChild(h);
     var st = document.createElement('style');
-    st.textContent = '#csPics{border:1px solid #d5d5d5;border-bottom:0;padding:14px 14px 0;background:#fff}#csPics:empty{display:none}'
-      + '#boardWriteForm #csPics:not(:empty)+.fr-box{border-top:0!important}#boardWriteForm .fr-box.cs-in{border-bottom:0!important}'
+    st.textContent = '#csPics{border:1px solid #d5d5d5;border-bottom:0;padding:14px 14px 1px;background:#fff}#csPics:empty{display:none}'
+      + '#boardWriteForm #csPics:not(:empty)+.fr-box{border-top:0!important}#boardWriteForm .fr-box.cs-in{border-bottom:0!important}#boardWriteForm .cs-in .second-toolbar{display:none!important}'
       + '#csPics .cs-one{position:relative;display:table;max-width:100%;margin:0 0 10px}#csPics .cs-pic{display:block;max-width:100%;max-height:340px;width:auto;height:auto}'
       + '#csPics .cs-name{display:block;padding:12px 48px 12px 12px;background:#f5f5f5;font-size:13px;color:#444;word-break:break-all}'
       + '#csPics .cs-x{position:absolute;top:6px;right:6px;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:16px;line-height:30px;text-align:center;cursor:pointer}'
