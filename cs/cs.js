@@ -512,28 +512,51 @@ var CS_SET = {
     return true;
   }
 
-  /* 손님용 「사진 첨부」: 카페24 첨부 칸을 하나만 보이고, 사진을 고르면 다음 칸이 나온다(3장까지) */
+  /* 손님용 「사진 넣기」 (12-29 사장님 「직관적으로 게시물 안에 보였으면」): 고른 사진이 글 칸 안, 글 위에 크게 보인다. 올린 글에서도 사진이 글 위에 나온다.
+     보내기는 카페24 첨부 칸(숨김, 3장까지)이 그대로 한다 */
   function photoRows(f) {
-    var rows = [].slice.call(f.querySelectorAll('tr.file'), 0, 3);
-    rows.forEach(function (r, n) {
-      var i = r.querySelector('input[type="file"]'), h = r.querySelector('th');
-      if (!i) return;
-      i.accept = 'image/*';
-      if (h) { h.textContent = n ? '사진 ' + (n + 1) : '사진 첨부'; if (!n) { var p = document.createElement('span'); p.className = 'cs-hint'; p.textContent = '없으면 비워 두세요'; h.appendChild(p); } }
-      if (!n) r.className += ' cs-file';
-      i.addEventListener('change', function () {
-        /* 고른 사진을 바로 아래에 작게 보여 준다 (12-29 사장님 「사진이 안보이네」) */
-        var pic = r.querySelector('.cs-pic'), one = i.files && i.files[0];
-        if (pic) { URL.revokeObjectURL(pic.src); pic.parentNode.removeChild(pic); }
-        if (one && /^image\//.test(one.type)) {
-          pic = document.createElement('img'); pic.className = 'cs-pic'; pic.alt = '고른 사진';
-          pic.style.cssText = 'display:block;margin:8px 0 0;max-width:160px;max-height:160px;border:1px solid #d5d5d5';
-          pic.onerror = function () { if (pic.parentNode) pic.parentNode.removeChild(pic); };   /* 브라우저가 못 여는 사진(HEIC 등)은 이름만 */
-          pic.src = URL.createObjectURL(one); i.parentNode.appendChild(pic);
-        }
-        var x = rows[n + 1]; if (i.files && i.files.length && x && x.className.indexOf('cs-file') < 0) x.className += ' cs-file'; });
-    });
-    return rows;
+    var ins = [].slice.call(f.querySelectorAll('tr.file input[type="file"]'), 0, 3);
+    if (!ins.length) return null;
+    var pics = document.createElement('div'), bar = document.createElement('div'), b = document.createElement('button'), h = document.createElement('span'), urls = [];
+    pics.id = 'csPics'; bar.id = 'csBar'; b.type = 'button'; h.className = 'cs-hint';
+    bar.appendChild(b); bar.appendChild(h);
+    var st = document.createElement('style');
+    st.textContent = '#csPics{border:1px solid #d5d5d5;border-bottom:0;padding:14px 14px 0;background:#fff}#csPics:empty{display:none}'
+      + '#boardWriteForm #csPics:not(:empty)+.fr-box{border-top:0!important}#boardWriteForm .fr-box.cs-in{border-bottom:0!important}'
+      + '#csPics .cs-one{position:relative;display:table;max-width:100%;margin:0 0 10px}#csPics .cs-pic{display:block;max-width:100%;max-height:340px;width:auto;height:auto}'
+      + '#csPics .cs-name{display:block;padding:12px 48px 12px 12px;background:#f5f5f5;font-size:13px;color:#444;word-break:break-all}'
+      + '#csPics .cs-x{position:absolute;top:6px;right:6px;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:16px;line-height:30px;text-align:center;cursor:pointer}'
+      + '#csBar{border:1px solid #d5d5d5;border-top:0;padding:4px 14px 14px;background:#fff}#csBar button{padding:9px 16px;border:1px solid #222;background:#fff;color:#222;font-size:14px;line-height:1.4;cursor:pointer}#csBar .cs-hint{margin-left:8px}';
+    document.head.appendChild(st);
+    function empty() { return ins.filter(function (i) { return !(i.files && i.files.length); })[0]; }
+    function draw(last) {
+      urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; pics.textContent = '';
+      ins.forEach(function (i) {
+        var one = i.files && i.files[0]; if (!one) return;
+        var d = document.createElement('div'), m = document.createElement('img'), x = document.createElement('button');
+        d.className = 'cs-one'; m.className = 'cs-pic'; m.alt = '고른 사진'; x.type = 'button'; x.className = 'cs-x'; x.textContent = '✕'; x.setAttribute('aria-label', '사진 빼기');
+        x.onclick = function () { i.value = ''; draw(); };
+        m.onerror = function () { var t = document.createElement('span'); t.className = 'cs-name'; t.textContent = one.name; if (m.parentNode) d.replaceChild(t, m); };   /* 브라우저가 못 그리는 사진(HEIC 등)은 이름으로 */
+        m.onload = function () { if (i === last && d.getBoundingClientRect().top < 0) d.scrollIntoView({ block: 'center' }); };
+        var u = URL.createObjectURL(one); urls.push(u); m.src = u;
+        d.appendChild(m); d.appendChild(x); pics.appendChild(d);
+      });
+      var left = ins.length - urls.length;
+      b.textContent = urls.length ? '사진 더 넣기' : '사진 넣기'; b.style.display = left ? '' : 'none';
+      h.textContent = left ? ins.length + '장까지' : '사진은 ' + ins.length + '장까지 넣을 수 있습니다';
+    }
+    ins.forEach(function (i) { i.accept = 'image/*'; i.addEventListener('change', function () { draw(i); }); });
+    b.onclick = function () { var i = empty(); if (i) i.click(); };
+    draw();
+    return {
+      place: function () {      /* 편집기가 늦게 떠서, 뜬 뒤에 글 칸 위아래로 붙인다 (편집기가 안 뜨면 글 칸에) */
+        var a = f.querySelector('.fr-box') || document.getElementById('content');
+        if (!a || !a.parentNode || (a.previousElementSibling === pics && a.nextElementSibling === bar)) return;
+        if (a.className.indexOf('cs-in') < 0) a.className += ' cs-in';
+        a.parentNode.insertBefore(pics, a); a.parentNode.insertBefore(bar, a.nextSibling);
+      },
+      off: function () { pics.style.display = bar.style.display = 'none'; var a = f.querySelector('.cs-in'); if (a) a.className = a.className.replace(' cs-in', ''); }
+    };
   }
 
   /* 편집기 안쪽 높이 맞추기: 카페24 편집기가 늦게 자기 높이(440px)를 다시 넣어 빈칸에도 스크롤 막대가 생겨서, 안쪽에 스타일 한 줄을 넣고 10초쯤 지켜본다 */
@@ -577,13 +600,13 @@ var CS_SET = {
       if (lab && lab.parentNode === pub.parentNode && sec.parentNode === pub.parentNode) { pub.parentNode.insertBefore(sec, pub); pub.parentNode.insertBefore(lab, pub); pub.parentNode.insertBefore(document.createTextNode(' '), pub); }
       if (sth) { sth.style.display = 'none'; pub.parentNode.style.paddingTop = '14px'; }
     }
-    var fr = CS_SET.boardPhotoOn ? photoRows(f) : [];
+    var ph = CS_SET.boardPhotoOn ? photoRows(f) : null, adm = false;
     /* 문의 내용 칸이 낮아져서, 길게 쓰면 칸 안에서 위아래로 밀어 볼 수 있게 (편집기가 늦게 떠서 잠깐 기다림) */
     var n = 0, tm = setInterval(function () {
       var i = f.querySelector('.fr-wrapper iframe'), d = null;
       try { d = i && i.contentDocument; } catch (e) {}
-      if (d && d.body && d.body.className.indexOf('fr-') >= 0) { lowBody(d, 126); if (CS_SET.boardPhotoOn && photoButton(f)) fr.forEach(function (r) { r.className = r.className.replace(' cs-file', ''); }); if (++n > 40) clearInterval(tm); }
-      else if (++n > 60) clearInterval(tm);
+      if (d && d.body && d.body.className.indexOf('fr-') >= 0) { lowBody(d, 126); if (CS_SET.boardPhotoOn && !adm && photoButton(f)) { adm = true; if (ph) ph.off(); } if (ph && !adm) ph.place(); if (++n > 40) clearInterval(tm); }
+      else if (++n > 60) { clearInterval(tm); if (ph) ph.place(); }
     }, 250);
     var box = f.querySelector('.list_warp'), pn = f.querySelector('[name="product_no"]');
     if (box && !(pn && Number(pn.value) > 0) && !/[?&]product_no=[1-9]/.test(location.search)) box.style.display = 'none';
