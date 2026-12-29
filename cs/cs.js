@@ -486,7 +486,7 @@ var CS_SET = {
       h.textContent = t;
       if (hint) { var p = document.createElement('span'); p.className = 'cs-hint'; p.textContent = hint; h.appendChild(p); }
     }
-    label('writer', '이름'); label('email1', '이메일', '이메일로 자동알림'); label('content', '문의 내용');
+    label('writer', '이름'); label('email1', '이메일', '답변 알림 받기'); label('content', '문의 내용');
     var pw = row('password'), info = pw && pw.querySelector('.txtInfo');
     if (info) info.style.display = 'none';
     var ag = f.querySelector('tr.agree th'); if (ag) ag.textContent = '개인정보 동의';
