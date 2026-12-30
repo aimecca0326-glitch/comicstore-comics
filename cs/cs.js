@@ -361,7 +361,8 @@ var CS_SET = {
   function makeSearchBar() {
     var topbar = document.querySelector('.view_box .row.topbar');
     var btn = document.getElementById('showLeftPush');
-    if (!topbar || !btn || document.querySelector('.csSB')) return;
+    var early = document.querySelectorAll('.csSB[data-early]');   /* 스킨 fixmenu.html 이 미리 그려 둔 막대 (12-30, 깜빡임 막기) */
+    if (!topbar || !btn || (!early.length && document.querySelector('.csSB'))) return;
     var ic = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5' fill='none' stroke='%23222' stroke-width='2'/%3E%3Cpath d='M15.5 15.5L21 21' stroke='%23222' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E\")";
     var st = document.createElement('style');
     st.textContent =
@@ -389,6 +390,7 @@ var CS_SET = {
       d.addEventListener('click', open);
       return d;
     }
+    if (early.length) { [].forEach.call(early, function (d) { d.addEventListener('click', open); }); return; }
     topbar.parentNode.insertBefore(bar('csMo'), topbar.nextSibling);
     var li = btn.closest ? btn.closest('li') : null;
     if (li && li.parentNode) {
@@ -705,6 +707,7 @@ var CS_SET = {
     if (CS_SET.todayMenuOn) makeTodayMenu();
     if (CS_SET.keywordOn) makeKeywords();
     if (CS_SET.searchBarOn) makeSearchBar();
+    else [].forEach.call(document.querySelectorAll('.csSB[data-early],li.csPc,.csPcHide'), function (d) { if (d.classList.contains('csPcHide')) d.classList.remove('csPcHide'); else d.parentNode.removeChild(d); });
     if (CS_SET.appBottomHideOn) makeAppBottomHide();
     if (CS_SET.pathFixOn) makePathFix();
     if (CS_SET.adultGuideOn) makeAdultGuide();
