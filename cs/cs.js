@@ -599,7 +599,29 @@ var CS_SET = {
     mailFree(); setTimeout(mailFree, 1200);
     var pw = row('password'), info = pw && pw.querySelector('.txtInfo');
     if (info) info.style.display = 'none';
+    label('password', '비밀번호', '답변 볼 때 필요합니다');
     var ag = f.querySelector('tr.agree th'); if (ag) ag.textContent = '개인정보 동의';
+    /* 12-30 사장님 「이대로 하고」: 견본 동의 글 바꾸기, 「마케팅에 활용」 줄 빼기, 이메일을 반만 적으면 알려 주기 */
+    var pa = document.getElementById('privacy_agreement');
+    if (pa && 'value' in pa) {
+      pa.value = '문의에 답하기 위해 이름과 이메일을 받습니다. 답변이 끝나 필요 없어지면 지웁니다. 동의하지 않으시면 문의를 남기실 수 없습니다.';
+      pa.style.setProperty('height', 'auto', 'important');
+      pa.style.setProperty('height', Math.max(48, pa.scrollHeight + 4) + 'px', 'important');
+    }
+    [].forEach.call(document.querySelectorAll('li,p'), function (e) {
+      if (!e.children.length && /마케팅에 활용될 수 있습니다/.test(e.textContent)) e.style.display = 'none';
+    });
+    f.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('.ec-base-button a');
+      if (!a || a.textContent.trim() !== '등록') return;
+      var e1 = document.getElementById('email1'), e2 = document.getElementById('email2'); if (!e1 || !e2) return;
+      var x = e1.value.trim(), y = e2.value.trim(), at = x.indexOf('@');
+      if (at > 0 && (!y || y === x.slice(at + 1))) { y = x.slice(at + 1).trim(); x = x.slice(0, at); e1.value = x; e2.value = y; }   /* 앞 칸에 주소를 통째로 적은 경우 나눠 넣기 */
+      if ((!x && !y) || (x && x.indexOf('@') < 0 && /^[^\s@]+\.[^\s@.]+$/.test(y))) return;
+      e.preventDefault(); e.stopPropagation();
+      alert('이메일을 끝까지 적어 주세요.\n예) abc @ naver.com');
+      (x && x.indexOf('@') < 0 ? e2 : e1).focus();
+    }, true);
     var sec = document.getElementById('secure1'), pub = document.getElementById('secure0');
     if (sec && pub) {
       if (pub.checked) sec.checked = true;
