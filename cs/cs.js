@@ -148,6 +148,9 @@ var CS_SET = {
       + '</div><button type="button" class="cs-main" aria-label="문의하기">'
       + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>'
       + '<b>문의</b><span class="x">&times;</span></button>';
+    // 다음 화면에서는 header.html 이 이 모양을 처음부터 그려 둠(깜박임 줄이기, 12-30). 누르는 일은 여기 진짜 버튼이 맡음
+    var early = document.querySelector('#csOne[data-early]'); if (early) early.parentNode.removeChild(early);
+    try { localStorage.setItem('ct_btn_v1', JSON.stringify({ css: css.slice(0, css.indexOf('#csForm{')), html: box.innerHTML })); } catch (e) {}
     document.body.appendChild(box);
     var sms = box.querySelector('.cs-sms');
     if (PHONE) sms.setAttribute('href', smsHref('[코믹툰 문의] '));
@@ -704,6 +707,7 @@ var CS_SET = {
   function start() {
     addCss();
     if (CS_SET.inquiryOn) makeInquiry();
+    else { try { localStorage.removeItem('ct_btn_v1'); } catch (e) {} var eb = document.querySelector('#csOne[data-early]'); if (eb) eb.parentNode.removeChild(eb); }
     if (CS_SET.todayMenuOn) makeTodayMenu();
     if (CS_SET.keywordOn) makeKeywords();
     if (CS_SET.searchBarOn) makeSearchBar();
