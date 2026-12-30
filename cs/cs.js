@@ -603,8 +603,8 @@ var CS_SET = {
     var ag = f.querySelector('tr.agree th'); if (ag) ag.textContent = '개인정보 동의';
     /* 12-30 사장님 「이대로 하고」: 견본 동의 글 바꾸기, 「마케팅에 활용」 줄 빼기, 이메일을 반만 적으면 알려 주기 */
     var pa = document.getElementById('privacy_agreement');
-    if (pa && 'value' in pa) {
-      pa.value = '문의에 답하기 위해 이름과 이메일을 받습니다. 답변이 끝나 필요 없어지면 지웁니다. 동의하지 않으시면 문의를 남기실 수 없습니다.';
+    if (pa) {
+      pa['value' in pa ? 'value' : 'textContent'] = '문의에 답하기 위해 이름과 이메일을 받습니다. 답변이 끝나 필요 없어지면 지웁니다. 동의하지 않으시면 문의를 남기실 수 없습니다.';
       pa.style.setProperty('height', 'auto', 'important');
       pa.style.setProperty('height', Math.max(48, pa.scrollHeight + 4) + 'px', 'important');
     }
